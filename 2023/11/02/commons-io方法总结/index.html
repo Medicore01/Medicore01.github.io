@@ -3,16 +3,18 @@
 <head>
     <meta charset="UTF-8">
 <meta name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+      content="width=device-width, initial-scale=1.0">
 <meta http-equiv="X-UA-Compatible" content="ie=edge">
 
     <meta name="author" content="Rorschach">
 
 
 
+    <meta name="description" content="从复制大文件到提取扩展名，按任务查找 IOUtils、FileUtils 和 FilenameUtils 的用法。">
 
 
-<title>commons-io方法总结 | Rorschach&#39;s Blog</title>
+
+<title>Apache Commons IO 文件与流操作速查 | Rorschach&#39;s Blog</title>
 
 
 
@@ -25,12 +27,16 @@
     
     <link rel="stylesheet" href="/css/style.css">
     
+    <link rel="stylesheet" href="/css/reading.css">
+    
 
 
 
     <!-- scripts list from _config.yml -->
     
     <script src="/js/script.js"></script>
+    
+    <script src="/js/search.js"></script>
     
     <script src="/js/tocbot.min.js"></script>
     
@@ -46,28 +52,12 @@
 <meta name="generator" content="Hexo 6.3.0">
 <style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
 </head>
-
 <body>
-
-
     <script>
-        // this function is used to check current theme before page loaded.
-        (() => {
-            const currentTheme = window.localStorage && window.localStorage.getItem('theme') || '';
-            const isDark = currentTheme === 'dark';
-            const pagebody = document.getElementsByTagName('body')[0]
-            if (isDark) {
-                pagebody.classList.add('dark-theme');
-                // mobile
-                document.getElementById("mobile-toggle-theme").innerText = "· Dark"
-            } else {
-                pagebody.classList.remove('dark-theme');
-                // mobile
-                document.getElementById("mobile-toggle-theme").innerText = "· Light"
-            }
-        })();
+        try {
+            document.body.classList.toggle('dark-theme', localStorage.getItem('theme') === 'dark');
+        } catch {}
     </script>
-    
     <div class="wrapper">
         <header>
     <nav class="navbar">
@@ -83,17 +73,17 @@
                 
                     <a class="menu-item" href="/about">🦀关于</a>
                 
-                
+
                 <!-- Search Box -->
                 <div class="search-container">
-                    <div class="search-icon" id="search-toggle">🔍</div>
+                    <button type="button" aria-label="搜索文章" class="search-icon" id="search-toggle">🔍</button>
                     <div class="search-box" id="search-box">
-                        <input type="text" id="search-input" placeholder="搜索文章...">
+                        <input type="text" id="search-input" aria-label="搜索文章" placeholder="搜索标题、标签或正文">
                         <div id="search-results"></div>
                     </div>
                 </div>
-                
-                <input id="switch_default" type="checkbox" class="switch_default">
+
+                <input id="switch_default" aria-label="深色模式" type="checkbox" class="switch_default">
                 <label for="switch_default" class="toggleBtn"></label>
             </div>
         </div>
@@ -104,9 +94,9 @@
         <div class="container">
             <div class="navbar-header">
                 <div>
-                    <a href="/">Rorschach&#39;s Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                    <a href="/">Rorschach&#39;s Blog</a><button type="button" id="mobile-toggle-theme">· 浅色</button>
                 </div>
-                <div class="menu-toggle" onclick="mobileBtn()">&#9776; Menu</div>
+                <div class="menu-toggle" onclick="mobileBtn()">&#9776; 菜单</div>
             </div>
             <div class="menu" id="mobile-menu">
                 
@@ -118,12 +108,12 @@
                 
                     <a class="menu-item" href="/about">🦀关于</a>
                 
-                
+
                 <!-- Mobile Search Box -->
                 <div class="search-container mobile-search">
-                    <div class="search-icon" id="mobile-search-toggle">🔍 搜索</div>
+                    <button type="button" aria-label="搜索文章" class="search-icon" id="mobile-search-toggle">🔍 搜索</button>
                     <div class="search-box mobile-search-box" id="mobile-search-box">
-                        <input type="text" id="mobile-search-input" placeholder="搜索文章...">
+                        <input type="text" id="mobile-search-input" aria-label="搜索文章" placeholder="搜索标题、标签或正文">
                         <div id="mobile-search-results"></div>
                     </div>
                 </div>
@@ -144,222 +134,18 @@
             mobileMenu.classList.add("active")
         }
     }
-
-    // Search functionality
-    document.addEventListener('DOMContentLoaded', function() {
-        const searchToggle = document.getElementById('search-toggle');
-        const searchBox = document.getElementById('search-box');
-        const searchInput = document.getElementById('search-input');
-        const searchResults = document.getElementById('search-results');
-        
-        // Mobile search elements
-        const mobileSearchToggle = document.getElementById('mobile-search-toggle');
-        const mobileSearchBox = document.getElementById('mobile-search-box');
-        const mobileSearchInput = document.getElementById('mobile-search-input');
-        const mobileSearchResults = document.getElementById('mobile-search-results');
-        
-        let searchData = [];
-
-        // Toggle desktop search box
-        searchToggle.addEventListener('click', function(e) {
-            e.stopPropagation();
-            searchBox.classList.toggle('active');
-            if (searchBox.classList.contains('active')) {
-                searchInput.focus();
-                loadSearchData();
-            }
-        });
-
-        // Toggle mobile search box
-        if (mobileSearchToggle) {
-            mobileSearchToggle.addEventListener('click', function(e) {
-                e.stopPropagation();
-                mobileSearchBox.classList.toggle('active');
-                if (mobileSearchBox.classList.contains('active')) {
-                    mobileSearchInput.focus();
-                    loadSearchData();
-                }
-            });
-        }
-
-        // Close search boxes when clicking outside
-        document.addEventListener('click', function(e) {
-            // Close desktop search
-            if (!searchBox.contains(e.target) && e.target !== searchToggle) {
-                searchBox.classList.remove('active');
-            }
-            
-            // Close mobile search
-            if (mobileSearchBox && !mobileSearchBox.contains(e.target) && e.target !== mobileSearchToggle) {
-                mobileSearchBox.classList.remove('active');
-            }
-        });
-
-        // Load search data from search.xml
-        function loadSearchData() {
-            if (searchData.length > 0) return;
-
-            fetch('/search.xml')
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Network response was not ok');
-                    }
-                    return response.text();
-                })
-                .then(str => {
-                    // Handle potential encoding issues
-                    const decodedStr = decodeHTMLEntities(str);
-                    const parser = new DOMParser();
-                    const xml = parser.parseFromString(decodedStr, "application/xml");
-                    
-                    // Check for XML parsing errors
-                    const parseError = xml.getElementsByTagName("parsererror")[0];
-                    if (parseError) {
-                        throw new Error('XML parsing error: ' + parseError.textContent);
-                    }
-                    
-                    const items = xml.getElementsByTagName('entry');
-                    
-                    if (items.length === 0) {
-                        console.warn('No entries found in search.xml');
-                        return;
-                    }
-                    
-                    searchData = Array.from(items).map(item => {
-                        const title = item.getElementsByTagName('title')[0]?.textContent || '';
-                        const link = item.getElementsByTagName('link')[0]?.getAttribute('href') || 
-                                   item.getElementsByTagName('url')[0]?.textContent || '';
-                        const content = item.getElementsByTagName('content')[0]?.textContent || '';
-                        
-                        return {
-                            title: title,
-                            link: link,
-                            content: content
-                        };
-                    });
-                    
-                    console.log('Search data loaded successfully:', searchData.length, 'items');
-                })
-                .catch(error => {
-                    console.error('Error loading search data:', error);
-                    searchResults.innerHTML = '<div class="no-results">搜索数据加载失败</div>';
-                });
-        }
-
-        // Helper function to decode HTML entities
-        function decodeHTMLEntities(text) {
-            const textArea = document.createElement('textarea');
-            textArea.innerHTML = text;
-            return textArea.value;
-        }
-
-        // Perform desktop search
-        searchInput.addEventListener('input', function() {
-            const query = this.value.trim().toLowerCase();
-            
-            if (query.length === 0) {
-                searchResults.innerHTML = '';
-                return;
-            }
-
-            const results = searchData.filter(item => {
-                return item.title.toLowerCase().includes(query) || 
-                       item.content.toLowerCase().includes(query);
-            });
-
-            displayResults(results, query, searchResults);
-        });
-
-        // Perform mobile search
-        if (mobileSearchInput) {
-            mobileSearchInput.addEventListener('input', function() {
-                const query = this.value.trim().toLowerCase();
-                
-                if (query.length === 0) {
-                    mobileSearchResults.innerHTML = '';
-                    return;
-                }
-
-                const results = searchData.filter(item => {
-                    return item.title.toLowerCase().includes(query) || 
-                           item.content.toLowerCase().includes(query);
-                });
-
-                displayResults(results, query, mobileSearchResults);
-            });
-        }
-
-        // Display search results
-        function displayResults(results, query, resultsContainer) {
-            if (results.length === 0) {
-                resultsContainer.innerHTML = '<div class="no-results">没有找到相关文章</div>';
-                return;
-            }
-
-            const resultsHtml = results.map(item => {
-                const title = highlightText(item.title, query);
-                const excerpt = getExcerpt(item.content, query);
-                
-                return `
-                    <div class="search-result-item" onclick="window.location.href='${item.link}'">
-                        <div class="search-result-title">${title}</div>
-                        <div class="search-result-excerpt">${excerpt}</div>
-                    </div>
-                `;
-            }).join('');
-
-            resultsContainer.innerHTML = resultsHtml;
-        }
-
-        // Highlight matching text
-        function highlightText(text, query) {
-            if (!query) return text;
-            const regex = new RegExp(`(${query})`, 'gi');
-            return text.replace(regex, '<mark>$1</mark>');
-        }
-
-        // Get excerpt with highlighted query
-        function getExcerpt(content, query) {
-            const plainText = content.replace(/<[^>]*>/g, '');
-            const index = plainText.toLowerCase().indexOf(query);
-            
-            if (index === -1) {
-                return plainText.substring(0, 100) + '...';
-            }
-
-            const start = Math.max(0, index - 30);
-            const end = Math.min(plainText.length, index + query.length + 70);
-            let excerpt = plainText.substring(start, end);
-            
-            if (start > 0) excerpt = '...' + excerpt;
-            if (end < plainText.length) excerpt = excerpt + '...';
-            
-            return highlightText(excerpt, query);
-        }
-
-        // Handle Enter key to navigate to first result
-        searchInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') {
-                const firstResult = searchResults.querySelector('.search-result-item');
-                if (firstResult) {
-                    firstResult.click();
-                }
-            }
-        });
-    });
 </script>
 
-            <div class="main">
-                <div class="container">
+        <main class="main"><div class="container">
     
     
         <div class="post-toc">
     <div class="tocbot-list">
     </div>
     <div class="tocbot-list-menu">
-        <a class="tocbot-toc-expand" onclick="expand_toc()">Expand all</a>
-        <a onclick="go_top()">Back to top</a>
-        <a onclick="go_bottom()">Go to bottom</a>
+        <a class="tocbot-toc-expand" onclick="expand_toc()">展开全部</a>
+        <a onclick="go_top()">回到顶部</a>
+        <a onclick="go_bottom()">跳到底部</a>
     </div>
 </div>
 
@@ -397,7 +183,7 @@
         tocbot.refresh(obj_merge(tocbot_default_config, {
             collapseDepth: expanded ? 1 : DEPTH_MAX
         }));
-        b.innerText = expanded ? 'Expand all' : 'Collapse all';
+        b.innerText = expanded ? '展开全部' : '折叠目录';
     }
 
     function go_top() {
@@ -417,171 +203,145 @@
         return target;
     }
 </script>
+
     
 
     
     <article class="post-wrap">
         <header class="post-header">
-            <h1 class="post-title">commons-io方法总结</h1>
+            <h1 class="post-title">Apache Commons IO 文件与流操作速查</h1>
             
                 <div class="post-meta">
                     
-                        作者: <a itemprop="author" rel="author" href="/">Rorschach</a>
-                    
-    
-                    
-                        <span class="post-time">
-                        日期: <a href="#">2023年11月02日&nbsp;&nbsp;19:38:11</a>
-                        </span>
+                        <a rel="author" href="/about/">Rorschach</a>
                     
                     
-                        <span class="post-category">
-                    分类:
-                            
-                                <a href="/categories/%E5%AD%A6%E4%B9%A0%E6%80%BB%E7%BB%93/">学习总结</a>
-                            
-                        </span>
+                        <time datetime="2023-11-02">发布于 2023-11-02</time>
+                        
+                            <time datetime="2026-12-16">更新于 2026-12-16</time>
+                        
+                    
+                    
+                        <a href="/categories/%E5%BC%80%E5%8F%91%E7%AC%94%E8%AE%B0/">开发笔记</a>
                     
                 </div>
             
         </header>
-    
+        
+            <details class="article-index">
+                <summary>文章目录</summary>
+                <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#IOUtils-%E5%A4%84%E7%90%86%E6%B5%81"><span class="toc-text">IOUtils 处理流</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#FileUtils-%E5%A4%84%E7%90%86%E6%96%87%E4%BB%B6%E5%92%8C%E7%9B%AE%E5%BD%95"><span class="toc-text">FileUtils 处理文件和目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#FilenameUtils-%E5%8F%AA%E8%A7%A3%E6%9E%90%E5%90%8D%E5%AD%97"><span class="toc-text">FilenameUtils 只解析名字</span></a></li></ol>
+            </details>
+        
         <div class="post-content">
-            <p>写在之前：各种IO操作在开发过程中必不可少，如果进行手写会非常复杂繁琐，在这里对找到的相关资料进行搬运和总结，便于复习和查找</p>
-<h1 id="IOUtils（数据相关）"><a href="#IOUtils（数据相关）" class="headerlink" title="IOUtils（数据相关）"></a>IOUtils（数据相关）</h1><h3 id="拷贝方法："><a href="#拷贝方法：" class="headerlink" title="拷贝方法："></a>拷贝方法：</h3><p>copy方法有多个重载方法，满足不同的输入输出流</p>
-<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">IOUtils.copy(InputStream input, OutputStream output)</span><br><span class="line"></span><br><span class="line">IOUtils.copy(InputStream input, OutputStream output, <span class="type">int</span> bufferSize)<span class="comment">//可指定缓冲区大小</span></span><br><span class="line"></span><br><span class="line">IOUtils.copy(InputStream input, Writer output, String inputEncoding)<span class="comment">//可指定输入流的编码表</span></span><br><span class="line"></span><br><span class="line">IOUtils.copy(Reader input, Writer output)</span><br><span class="line"></span><br><span class="line">IOUtils.copy(Reader input, OutputStream output, String outputEncoding)<span class="comment">//可指定输出流的编码表</span></span><br></pre></td></tr></tbody></table></figure>
-
-
-
-<h3 id="拷贝大文件的方法："><a href="#拷贝大文件的方法：" class="headerlink" title="拷贝大文件的方法："></a>拷贝大文件的方法：</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 这个方法适合拷贝较大的数据流，比如2G以上</span></span><br><span class="line"></span><br><span class="line">IOUtils.copyLarge(Reader input, Writer output) <span class="comment">// 默认会用1024*4的buffer来读取</span></span><br><span class="line"></span><br><span class="line">IOUtils.copyLarge(Reader input, Writer output, <span class="type">char</span>[] buffer)<span class="comment">//可指定缓冲区大小</span></span><br></pre></td></tr></tbody></table></figure>
-
-
-
-
-
-<h3 id="将输入流转换成字符串"><a href="#将输入流转换成字符串" class="headerlink" title="将输入流转换成字符串"></a>将输入流转换成字符串</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">IOUtils.toString(Reader input)</span><br><span class="line"></span><br><span class="line">IOUtils.toString(<span class="type">byte</span>[] input, String encoding)</span><br><span class="line"></span><br><span class="line">IOUtils.toString(InputStream input, Charset encoding)</span><br><span class="line"></span><br><span class="line">IOUtils.toString(InputStream input, String encoding)</span><br><span class="line"></span><br><span class="line">IOUtils.toString(URI uri, String encoding)</span><br><span class="line"></span><br><span class="line">IOUtils.toString(URL url, String encoding)</span><br></pre></td></tr></tbody></table></figure>
-
-
-
-
-
-<h3 id="将输入流转换成字符数组"><a href="#将输入流转换成字符数组" class="headerlink" title="将输入流转换成字符数组"></a>将输入流转换成字符数组</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">IOUtils.toByteArray(InputStream input)</span><br><span class="line"></span><br><span class="line">IOUtils.toByteArray(InputStream input, <span class="type">int</span> size)</span><br><span class="line"></span><br><span class="line">IOUtils.toByteArray(URI uri)</span><br><span class="line"></span><br><span class="line">IOUtils.toByteArray(URL url)</span><br><span class="line"></span><br><span class="line">IOUtils.toByteArray(URLConnection urlConn)</span><br><span class="line"></span><br><span class="line">IOUtils.toByteArray(Reader input, String encoding)</span><br><span class="line"></span><br><span class="line">&nbsp;</span><br></pre></td></tr></tbody></table></figure>
-
-
-
-<h3 id="字符串读写"><a href="#字符串读写" class="headerlink" title="字符串读写"></a>字符串读写</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">IOUtils.readLines(Reader input)</span><br><span class="line"></span><br><span class="line">IOUtils.readLines(InputStream input, Charset encoding)</span><br><span class="line"></span><br><span class="line">IOUtils.readLines(InputStream input, String encoding)</span><br><span class="line"></span><br><span class="line">IOUtils.writeLines(Collection&lt;?&gt; lines, String lineEnding, Writer writer)</span><br><span class="line"></span><br><span class="line">IOUtils.writeLines(Collection&lt;?&gt; lines, String lineEnding, OutputStream output, Charset encoding)</span><br><span class="line"></span><br><span class="line">IOUtils.writeLines(Collection&lt;?&gt; lines, String lineEnding, OutputStream output, String encoding)</span><br><span class="line"></span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
-
-
-
-
-
-<h3 id="从一个流中读取内容"><a href="#从一个流中读取内容" class="headerlink" title="从一个流中读取内容"></a>从一个流中读取内容</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">IOUtils.read(InputStream input, <span class="type">byte</span>[] buffer)</span><br><span class="line"></span><br><span class="line">IOUtils.read(InputStream input, <span class="type">byte</span>[] buffer, <span class="type">int</span> offset, <span class="type">int</span> length) IOUtils.read(Reader input, <span class="type">char</span>[] buffer)</span><br><span class="line"></span><br><span class="line">IOUtils.read(Reader input, <span class="type">char</span>[] buffer, <span class="type">int</span> offset, <span class="type">int</span> length)</span><br></pre></td></tr></tbody></table></figure>
-
-
-
-
-
-<h3 id="把数据写入到输出流中"><a href="#把数据写入到输出流中" class="headerlink" title="把数据写入到输出流中"></a>把数据写入到输出流中</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">IOUtils.write(<span class="type">byte</span>[] data, OutputStream output)</span><br><span class="line"></span><br><span class="line">IOUtils.write(<span class="type">byte</span>[] data, Writer output, Charset encoding)</span><br><span class="line"></span><br><span class="line">IOUtils.write(<span class="type">byte</span>[] data, Writer output, String encoding)</span><br><span class="line"></span><br><span class="line">IOUtils.write(<span class="type">char</span>[] data, Writer output)</span><br><span class="line"></span><br><span class="line">IOUtils.write(<span class="type">char</span>[] data, OutputStream output, Charset encoding)</span><br><span class="line"></span><br><span class="line">IOUtils.write(<span class="type">char</span>[] data, OutputStream output, String encoding)</span><br><span class="line"></span><br><span class="line">IOUtils.write(String data, Writer output)</span><br><span class="line"></span><br><span class="line">IOUtils.write(CharSequence data, Writer output)</span><br></pre></td></tr></tbody></table></figure>
-
-<p>&nbsp;</p>
-<h3 id="从一个流中读取内容，如果读取的长度不够，就会抛出异常"><a href="#从一个流中读取内容，如果读取的长度不够，就会抛出异常" class="headerlink" title="从一个流中读取内容，如果读取的长度不够，就会抛出异常"></a>从一个流中读取内容，如果读取的长度不够，就会抛出异常</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">IOUtils.readFully(InputStream input, <span class="type">int</span> length)</span><br><span class="line"></span><br><span class="line">IOUtils.readFully(InputStream input, <span class="type">byte</span>[] buffer)</span><br><span class="line"></span><br><span class="line">IOUtils.readFully(InputStream input, <span class="type">byte</span>[] buffer, <span class="type">int</span> offset, <span class="type">int</span> length) IOUtils.readFully(Reader input, <span class="type">char</span>[] buffer)</span><br><span class="line"></span><br><span class="line">IOUtils.readFully(Reader input, <span class="type">char</span>[] buffer, <span class="type">int</span> offset, <span class="type">int</span> length)</span><br></pre></td></tr></tbody></table></figure>
-
-
-
-
-
-<h3 id="比较"><a href="#比较" class="headerlink" title="比较"></a>比较</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">IOUtils.contentEquals(InputStream input1, InputStream input2) <span class="comment">// 比较两个流是否相等</span></span><br><span class="line"></span><br><span class="line">IOUtils.contentEquals(Reader input1, Reader input2)</span><br><span class="line"></span><br><span class="line">IOUtils.contentEqualsIgnoreEOL(Reader input1, Reader input2) <span class="comment">// 比较两个流，忽略换行符</span></span><br><span class="line"></span><br><span class="line">&nbsp;</span><br></pre></td></tr></tbody></table></figure>
-
-
-
-<h3 id="其他方法"><a href="#其他方法" class="headerlink" title="其他方法"></a>其他方法</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">IOUtils.skip(InputStream input, <span class="type">long</span> toSkip) <span class="comment">// 跳过指定长度的流</span></span><br><span class="line"></span><br><span class="line">IOUtils.skip(Reader input, <span class="type">long</span> toSkip)</span><br><span class="line"></span><br><span class="line">IOUtils.skipFully(InputStream input, <span class="type">long</span> toSkip) <span class="comment">// 如果忽略的长度大于现有的长度，就会抛出异常</span></span><br><span class="line"></span><br><span class="line">IOUtils.skipFully(Reader input, <span class="type">long</span> toSkip)</span><br></pre></td></tr></tbody></table></figure>
-
-
-
-<p>&nbsp;</p>
-<h1 id="FileUtils（文件-文件夹相关）"><a href="#FileUtils（文件-文件夹相关）" class="headerlink" title="FileUtils（文件/文件夹相关）"></a>FileUtils（文件/文件夹相关）</h1><h3 id="复制文件夹"><a href="#复制文件夹" class="headerlink" title="复制文件夹"></a>复制文件夹</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">FileUtils.copyDirectory(File srcDir, File destDir) <span class="comment">// 复制文件夹（文件夹里面的文件内容也会复制）</span></span><br><span class="line"></span><br><span class="line">FileUtils.copyDirectory(File srcDir, File destDir, FileFilter filter) <span class="comment">// 复制文件夹，带有文件过滤功能</span></span><br><span class="line"></span><br><span class="line">FileUtils.copyDirectoryToDirectory(File srcDir, File destDir) <span class="comment">// 以子目录的形式将文件夹复制到到另一个文件夹下</span></span><br></pre></td></tr></tbody></table></figure>
-
-
-
-<p>&nbsp;</p>
-<h3 id="复制文件"><a href="#复制文件" class="headerlink" title="复制文件"></a>复制文件</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">FileUtils.copyFile(File srcFile, File destFile) <span class="comment">// 复制文件</span></span><br><span class="line"></span><br><span class="line">FileUtils.copyFile(File input, OutputStream output) <span class="comment">// 复制文件到输出流</span></span><br><span class="line"></span><br><span class="line">FileUtils.copyFileToDirectory(File srcFile, File destDir) <span class="comment">// 复制文件到一个指定的目录</span></span><br><span class="line"></span><br><span class="line">FileUtils.copyInputStreamToFile(InputStream source, File destination) <span class="comment">// 把输入流里面的内容复制到指定文件</span></span><br><span class="line"></span><br><span class="line">FileUtils.copyURLToFile(URL source, File destination) <span class="comment">// 把URL 里面内容复制到文件(可以下载文件)</span></span><br><span class="line"></span><br><span class="line">FileUtils.copyURLToFile(URL source, File destination, <span class="type">int</span> connectionTimeout, <span class="type">int</span> readTimeout)</span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
-
-
-
-<h3 id="把字符串写入文件"><a href="#把字符串写入文件" class="headerlink" title="把字符串写入文件"></a>把字符串写入文件</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">FileUtils.writeStringToFile(File file, String data, String encoding)</span><br><span class="line"></span><br><span class="line">FileUtils.writeStringToFile(File file, String data, String encoding, <span class="type">boolean</span> append)</span><br></pre></td></tr></tbody></table></figure>
-
-
-
-<h3 id="把字节数组写入文件"><a href="#把字节数组写入文件" class="headerlink" title="把字节数组写入文件"></a>把字节数组写入文件</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">FileUtils.writeByteArrayToFile(File file, <span class="type">byte</span>[] data)</span><br><span class="line"></span><br><span class="line">FileUtils.writeByteArrayToFile(File file, <span class="type">byte</span>[] data, <span class="type">boolean</span> append) FileUtils.writeByteArrayToFile(File file, <span class="type">byte</span>[] data, <span class="type">int</span> off, <span class="type">int</span> len) FileUtils.writeByteArrayToFile(File file, <span class="type">byte</span>[] data, <span class="type">int</span> off, <span class="type">int</span> len, <span class="type">boolean</span> append)</span><br></pre></td></tr></tbody></table></figure>
-
-
-
-
-
-<h3 id="把集合里面的内容写入文件"><a href="#把集合里面的内容写入文件" class="headerlink" title="把集合里面的内容写入文件"></a>把集合里面的内容写入文件</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// encoding：文件编码，lineEnding：每行以什么结尾</span></span><br><span class="line"></span><br><span class="line">FileUtils.writeLines(File file, Collection&lt;?&gt; lines)</span><br><span class="line"></span><br><span class="line">FileUtils.writeLines(File file, Collection&lt;?&gt; lines, <span class="type">boolean</span> append)</span><br><span class="line"></span><br><span class="line">FileUtils.writeLines(File file, Collection&lt;?&gt; lines, String lineEnding)</span><br><span class="line"></span><br><span class="line">FileUtils.writeLines(File file, Collection&lt;?&gt; lines, String lineEnding, <span class="type">boolean</span> append)</span><br><span class="line"></span><br><span class="line">FileUtils.writeLines(File file, String encoding, Collection&lt;?&gt; lines)</span><br><span class="line"></span><br><span class="line">FileUtils.writeLines(File file, String encoding, Collection&lt;?&gt; lines, <span class="type">boolean</span> append)</span><br><span class="line"></span><br><span class="line">FileUtils.writeLines(File file, String encoding, Collection&lt;?&gt; lines, String lineEnding)</span><br><span class="line"></span><br><span class="line">FileUtils.writeLines(File file, String encoding, Collection&lt;?&gt; lines, String lineEnding, <span class="type">boolean</span> append)</span><br><span class="line"></span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
-
-
-
-<h3 id="往文件里面写内容"><a href="#往文件里面写内容" class="headerlink" title="往文件里面写内容"></a>往文件里面写内容</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">FileUtils.write(File file, CharSequence data, Charset encoding)</span><br><span class="line"></span><br><span class="line">FileUtils.write(File file, CharSequence data, Charset encoding, <span class="type">boolean</span> append)</span><br><span class="line"></span><br><span class="line">FileUtils.write(File file, CharSequence data, String encoding)</span><br><span class="line"></span><br><span class="line">FileUtils.write(File file, CharSequence data, String encoding, <span class="type">boolean</span> append)</span><br></pre></td></tr></tbody></table></figure>
-
-
-
-<p>&nbsp;</p>
-<h3 id="文件移动"><a href="#文件移动" class="headerlink" title="文件移动"></a>文件移动</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">FileUtils.moveDirectory(File srcDir, File destDir) <span class="comment">// 文件夹在内的所有文件都将移动FileUtils.moveDirectoryToDirectory(File src, File destDir, boolean createDestDir) // 以子文件夹的形式移动到另外一个文件下</span></span><br><span class="line"></span><br><span class="line">FileUtils.moveFile(File srcFile, File destFile) <span class="comment">// 移动文件</span></span><br><span class="line"></span><br><span class="line">FileUtils.moveFileToDirectory(File srcFile, File destDir, <span class="type">boolean</span> createDestDir) <span class="comment">// 以子文件的形式移动到另外一个文件夹下</span></span><br><span class="line"></span><br><span class="line">FileUtils.moveToDirectory(File src, File destDir, <span class="type">boolean</span> createDestDir) <span class="comment">// 移动文件或者目录到指定的文件夹内</span></span><br><span class="line"></span><br><span class="line">&nbsp;</span><br></pre></td></tr></tbody></table></figure>
-
-
-
-<h3 id="清空和删除文件夹"><a href="#清空和删除文件夹" class="headerlink" title="清空和删除文件夹"></a>清空和删除文件夹</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">FileUtils.deleteDirectory(File directory) <span class="comment">// 删除文件夹，包括文件夹和文件夹里面所有的文件</span></span><br><span class="line"></span><br><span class="line">FileUtils.cleanDirectory(File directory) <span class="comment">// 清空文件夹里面的所有的内容</span></span><br><span class="line"></span><br><span class="line">FileUtils.forceDelete(File file) <span class="comment">// 删除，会抛出异常</span></span><br><span class="line"></span><br><span class="line">FileUtils.deleteQuietly(File file) <span class="comment">// 删除，不会抛出异常</span></span><br></pre></td></tr></tbody></table></figure>
-
-
-
-<p>&nbsp;</p>
-<h3 id="创建文件夹"><a href="#创建文件夹" class="headerlink" title="创建文件夹"></a>创建文件夹</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">FileUtils.forceMkdir(File directory) <span class="comment">// 创建文件夹(可创建多级)</span></span><br><span class="line"></span><br><span class="line">FileUtils.forceMkdirParent(File file) <span class="comment">// 创建文件的父级目录</span></span><br></pre></td></tr></tbody></table></figure>
-
-
-
-<p>&nbsp;</p>
-<h3 id="获取文件输入-输出流"><a href="#获取文件输入-输出流" class="headerlink" title="获取文件输入/输出流"></a>获取文件输入/输出流</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">FileUtils.openInputStream(File file)</span><br><span class="line"></span><br><span class="line">FileUtils.openOutputStream(File file)</span><br></pre></td></tr></tbody></table></figure>
-
-
-
-<h3 id="读取文件"><a href="#读取文件" class="headerlink" title="读取文件"></a>读取文件</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">FileUtils.readFileToByteArray(File file) <span class="comment">// 把文件读取到字节数组</span></span><br><span class="line"></span><br><span class="line">FileUtils.readFileToString(File file, Charset encoding) <span class="comment">// 把文件读取成字符串</span></span><br><span class="line"></span><br><span class="line">FileUtils.readFileToString(File file, String encoding)</span><br><span class="line"></span><br><span class="line">FileUtils.readLines(File file, Charset encoding) <span class="comment">// 把文件读取成字符串集合</span></span><br><span class="line"></span><br><span class="line">FileUtils.readLines(File file, String encoding)</span><br></pre></td></tr></tbody></table></figure>
-
-
-
-<p>&nbsp;</p>
-<h3 id="测试两个文件的修改时间"><a href="#测试两个文件的修改时间" class="headerlink" title="测试两个文件的修改时间"></a>测试两个文件的修改时间</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">FileUtils.isFileNewer(File file, Date date)</span><br><span class="line"></span><br><span class="line">FileUtils.isFileNewer(File file, File reference)</span><br><span class="line"></span><br><span class="line">FileUtils.isFileNewer(File file, <span class="type">long</span> timeMillis)</span><br><span class="line"></span><br><span class="line">FileUtils.isFileOlder(File file, Date date)</span><br><span class="line"></span><br><span class="line">FileUtils.isFileOlder(File file, File reference)</span><br><span class="line"></span><br><span class="line">FileUtils.isFileOlder(File file, <span class="type">long</span> timeMillis)</span><br><span class="line"></span><br><span class="line">&nbsp;</span><br></pre></td></tr></tbody></table></figure>
-
-
-
-<p>&nbsp;</p>
-<h3 id="文件-文件夹的迭代"><a href="#文件-文件夹的迭代" class="headerlink" title="文件/文件夹的迭代"></a>文件/文件夹的迭代</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">FileUtils.iterateFiles(File directory, IOFileFilter fileFilter, IOFileFilter dirFilter)</span><br><span class="line"></span><br><span class="line">FileUtils.iterateFiles(File directory, String[] extensions, <span class="type">boolean</span> recursive)</span><br><span class="line"></span><br><span class="line">FileUtils.iterateFilesAndDirs(File directory, IOFileFilter fileFilter, IOFileFilter dirFilter)</span><br><span class="line"></span><br><span class="line">FileUtils.lineIterator(File file)</span><br><span class="line"></span><br><span class="line">FileUtils.lineIterator(File file, String encoding)</span><br><span class="line"></span><br><span class="line">&nbsp;</span><br><span class="line"></span><br><span class="line">FileUtils.listFiles(File directory, IOFileFilter fileFilter, IOFileFilter dirFilter)</span><br><span class="line"></span><br><span class="line">FileUtils.listFiles(File directory, String[] extensions, <span class="type">boolean</span> recursive)</span><br><span class="line"></span><br><span class="line">FileUtils.listFilesAndDirs(File directory, IOFileFilter fileFilter, IOFileFilter dirFilter)</span><br></pre></td></tr></tbody></table></figure>
-
-
-
-<p>&nbsp;</p>
-<h3 id="其他"><a href="#其他" class="headerlink" title="其他"></a>其他</h3><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">FileUtils.isSymlink(File file) <span class="comment">// 判断是否是符号链接</span></span><br><span class="line"></span><br><span class="line">FileUtils.directoryContains(File directory, File child) <span class="comment">// 判断文件夹内是否包含某个文件或者文件夹</span></span><br><span class="line"></span><br><span class="line">&nbsp;FileUtils.sizeOf(File file) <span class="comment">// 获取文件或者文件夹的大小</span></span><br><span class="line"></span><br><span class="line">FileUtils.getTempDirectory()<span class="comment">// 获取临时目录文件</span></span><br><span class="line"></span><br><span class="line">FileUtils.getTempDirectoryPath()<span class="comment">// 获取临时目录路径</span></span><br><span class="line"></span><br><span class="line">FileUtils.getUserDirectory()<span class="comment">// 获取用户目录文件</span></span><br><span class="line"></span><br><span class="line">FileUtils.getUserDirectoryPath()<span class="comment">// 获取用户目录路径</span></span><br><span class="line"></span><br><span class="line">FileUtils.touch(File file) <span class="comment">// 创建文件</span></span><br><span class="line"></span><br><span class="line">FileUtils.contentEquals(File file1, File file2) <span class="comment">// 比较两个文件内容是否相同</span></span><br></pre></td></tr></tbody></table></figure>
-
-
-
-
-<h1 id="FilenameUtils（文件名-后缀名相关）"><a href="#FilenameUtils（文件名-后缀名相关）" class="headerlink" title="FilenameUtils（文件名/后缀名相关）"></a>FilenameUtils（文件名/后缀名相关）</h1><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br></pre></td><td class="code"><pre><span class="line">FilenameUtils.concat(String basePath, String fullFilenameToAdd) <span class="comment">// 合并目录和文件名为文件全路径</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.getBaseName(String filename) <span class="comment">// 去除目录和后缀后的文件名</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.getExtension(String filename) <span class="comment">// 获取文件的后缀</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.getFullPath(String filename) <span class="comment">// 获取文件的目录</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.getName(String filename) <span class="comment">// 获取文件名</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.getPath(String filename) <span class="comment">// 去除盘符后的路径</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.getPrefix(String filename) <span class="comment">// 盘符</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.indexOfExtension(String filename) <span class="comment">// 获取最后一个.的位置</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.indexOfLastSeparator(String filename) <span class="comment">// 获取最后一个/的位置</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.normalize(String filename) <span class="comment">// 获取当前系统格式化路径</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.removeExtension(String filename) <span class="comment">// 移除文件的扩展名</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.separatorsToSystem(String path) <span class="comment">// 转换分隔符为当前系统分隔符</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.separatorsToUnix(String path) <span class="comment">// 转换分隔符为linux系统分隔符</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.separatorsToWindows(String path) <span class="comment">// 转换分隔符为windows系统分隔符</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.equals(String filename1, String filename2) <span class="comment">// 判断文件路径是否相同，非格式化</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.equalsNormalized(String filename1, String filename2) <span class="comment">// 判断文件路径是否相同，格式化</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.directoryContains(String canonicalParent, String canonicalChild) <span class="comment">// 判断目录下是否包含指定文件或目录</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.isExtension(String filename, String extension) <span class="comment">// 判断文件扩展名是否包含在指定集合(数组、字符串)中</span></span><br><span class="line"></span><br><span class="line">FilenameUtils.wildcardMatch(String filename, String wildcardMatcher) <span class="comment">// 判断文件扩展名是否和指定规则匹配	</span></span><br></pre></td></tr></tbody></table></figure>
-
+            <p>复制一张照片、读一份配置、从路径里拿到扩展名，这三件事常常一起出现。选工具时，先看看手里拿到的是流、文件，还是一个字符串。</p>
+<table>
+<thead>
+<tr>
+<th>输入</th>
+<th>常用工具</th>
+<th>典型任务</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>InputStream</code>、<code>Reader</code></td>
+<td><code>IOUtils</code></td>
+<td>复制、比较、按长度读取</td>
+</tr>
+<tr>
+<td><code>File</code></td>
+<td><code>FileUtils</code></td>
+<td>复制目录、追加文本、遍历</td>
+</tr>
+<tr>
+<td>路径字符串</td>
+<td><code>FilenameUtils</code></td>
+<td>拆出文件名、主名、扩展名</td>
+</tr>
+</tbody></table>
+<p>示例使用 Java 17 和 Apache Commons IO 2.16.1。Maven 坐标为 <code>commons-io:commons-io</code>。只有简单的文件复制需求时，JDK 自带的 <code>Files.copy</code> 就够用。</p>
+<h2 id="IOUtils-处理流"><a href="#IOUtils-处理流" class="headerlink" title="IOUtils 处理流"></a>IOUtils 处理流</h2><p>下面把输入流写到一个新文件，返回实际复制的字节数。调用方负责关闭传入的输入流，方法只关闭自己打开的输出流。</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> java.io.IOException;</span><br><span class="line"><span class="keyword">import</span> java.io.InputStream;</span><br><span class="line"><span class="keyword">import</span> java.io.OutputStream;</span><br><span class="line"><span class="keyword">import</span> java.nio.file.Files;</span><br><span class="line"><span class="keyword">import</span> java.nio.file.Path;</span><br><span class="line"><span class="keyword">import</span> java.nio.file.StandardOpenOption;</span><br><span class="line"><span class="keyword">import</span> org.apache.commons.io.IOUtils;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">StreamCopy</span> {</span><br><span class="line">    <span class="keyword">static</span> <span class="type">long</span> <span class="title function_">save</span><span class="params">(InputStream source, Path target)</span> <span class="keyword">throws</span> IOException {</span><br><span class="line">        <span class="keyword">try</span> (<span class="type">OutputStream</span> <span class="variable">out</span> <span class="operator">=</span> Files.newOutputStream(</span><br><span class="line">                target, StandardOpenOption.CREATE_NEW)) {</span><br><span class="line">            <span class="keyword">return</span> IOUtils.copyLarge(source, out);</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><code>CREATE_NEW</code> 会在目标已存在时报错，父目录需事先准备好。复制中途发生异常时，目标可能只写了一部分。如果别的程序会马上读取，先写临时文件，成功后再移动到最终路径。</p>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>方法</th>
+<th>容易忽略的地方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>复制二进制流</td>
+<td><code>copy(in, out)</code></td>
+<td>返回值是 int，超过其上限时返回 -1；要精确计数用 <code>copyLarge</code></td>
+</tr>
+<tr>
+<td>读取小文本</td>
+<td><code>toString(in, UTF_8)</code></td>
+<td>一次读入内存，明确指定字符集</td>
+</tr>
+<tr>
+<td>尽量读满缓冲区</td>
+<td><code>read(in, buffer)</code></td>
+<td>返回实际读取量，可能不足</td>
+</tr>
+<tr>
+<td>必须读满</td>
+<td><code>readFully(in, buffer)</code></td>
+<td>提前到达流末尾时抛出 EOFException</td>
+</tr>
+<tr>
+<td>比较内容</td>
+<td><code>contentEquals(a, b)</code></td>
+<td>从两个流的当前位置开始消费数据</td>
+</tr>
+</tbody></table>
+<p>处理图片或压缩包时，全程使用字节流。把任意字节先转成字符串再写回去，可能改变原始内容。</p>
+<h2 id="FileUtils-处理文件和目录"><a href="#FileUtils-处理文件和目录" class="headerlink" title="FileUtils 处理文件和目录"></a>FileUtils 处理文件和目录</h2><p>下面把文件复制到归档目录，再把文件名追加到清单。源文件和清单要分开放，避免同名文件覆盖清单。</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> java.io.File;</span><br><span class="line"><span class="keyword">import</span> java.io.IOException;</span><br><span class="line"><span class="keyword">import</span> <span class="keyword">static</span> java.nio.charset.StandardCharsets.UTF_8;</span><br><span class="line"><span class="keyword">import</span> org.apache.commons.io.FileUtils;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ArchiveExample</span> {</span><br><span class="line">    <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">archive</span><span class="params">(File source, File dir, File log)</span> <span class="keyword">throws</span> IOException {</span><br><span class="line">        FileUtils.forceMkdir(dir);</span><br><span class="line">        FileUtils.copyFileToDirectory(source, dir);</span><br><span class="line">        FileUtils.writeStringToFile(</span><br><span class="line">            log, source.getName() + System.lineSeparator(), UTF_8, <span class="literal">true</span>);</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p>最后一个 <code>true</code> 表示追加。省略追加选项时，已有日志可能被覆盖。这里的复制会覆盖目标目录中的同名文件。复制和追加是两次独立操作，清单写入失败时，文件可能已经复制成功。</p>
+<ul>
+<li><code>copyDirectory(src, dest)</code> 把源目录里的内容复制到目标目录。要把源目录本身放到目标目录下面，用 <code>copyDirectoryToDirectory</code>。</li>
+<li><code>readFileToString(file, UTF_8)</code> 和 <code>readLines(file, UTF_8)</code> 适合小文件。大日志可用 <code>Files.lines</code> 放进 try-with-resources 逐行处理。</li>
+<li><code>listFiles(dir, new String[]{"jpg", "png"}, true)</code> 递归查找文件，扩展名不用写点。</li>
+<li><code>moveFile</code> 用于移动文件。<code>cleanDirectory</code> 保留目录本身，<code>deleteDirectory</code> 连目录一起移除。对用户选择的目录执行清理前，应先确认实际路径和范围。</li>
+</ul>
+<h2 id="FilenameUtils-只解析名字"><a href="#FilenameUtils-只解析名字" class="headerlink" title="FilenameUtils 只解析名字"></a>FilenameUtils 只解析名字</h2><p>以 <code>photos/2024/rain.day.webp</code> 为例。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>getFullPath</code></td>
+<td><code>photos/2024/</code></td>
+</tr>
+<tr>
+<td><code>getName</code></td>
+<td><code>rain.day.webp</code></td>
+</tr>
+<tr>
+<td><code>getBaseName</code></td>
+<td><code>rain.day</code></td>
+</tr>
+<tr>
+<td><code>getExtension</code></td>
+<td><code>webp</code></td>
+</tr>
+<tr>
+<td><code>removeExtension</code></td>
+<td><code>photos/2024/rain.day</code></td>
+</tr>
+</tbody></table>
+<p>这些方法不会读取磁盘。即使路径不存在也能拆出名字，扩展名自然也无法证明文件内容真的是图片。</p>
+<p>完整重载见 Apache 文档 <a target="_blank" rel="noopener" href="https://commons.apache.org/proper/commons-io/apidocs/org/apache/commons/io/IOUtils.html">IOUtils</a>、<a target="_blank" rel="noopener" href="https://commons.apache.org/proper/commons-io/apidocs/org/apache/commons/io/FileUtils.html">FileUtils</a> 和 <a target="_blank" rel="noopener" href="https://commons.apache.org/proper/commons-io/apidocs/org/apache/commons/io/FilenameUtils.html">FilenameUtils</a>。</p>
 
         </div>
-        
-            <section class="post-copyright">
-                
-                    <p class="copyright-item">
-                        <span>作者:</span>
-                        <span>Rorschach</span>
-                    </p>
-                
-                
-                
-                
-    
-            </section>
         
         <section class="post-tags">
             <div>
@@ -589,23 +349,23 @@
                 <span class="tag">
                     
                     
-                        <a href="/tags/io/"># io</a>
+                        <a href="/tags/Java/"># Java</a>
                     
                         
                 </span>
             </div>
             <div>
-                <a href="javascript:window.history.back();">返回</a>
+                <a href="/archives/">全部文章</a>
                 <span>· </span>
                 <a href="/">首页</a>
             </div>
         </section>
         <section class="post-nav">
             
-                <a class="prev" rel="prev" href="/2023/11/02/%E5%85%B3%E4%BA%8EWIndows-11%E6%A1%8C%E9%9D%A2%E5%9B%BE%E6%A0%87%E8%87%AA%E5%8A%A8%E5%8F%98%E5%B0%8F/">关于WIndows 11桌面图标自动变小</a>
+                <a class="prev" rel="prev" href="/2023/11/02/%E5%85%B3%E4%BA%8EWIndows-11%E6%A1%8C%E9%9D%A2%E5%9B%BE%E6%A0%87%E8%87%AA%E5%8A%A8%E5%8F%98%E5%B0%8F/">Windows 11 桌面图标突然变小怎么办</a>
             
             
-            <a class="next" rel="next" href="/2023/10/13/%E5%85%B3%E4%BA%8EVisual-Studio/">关于Visual Studio</a>
+            <a class="next" rel="next" href="/2023/10/13/%E5%85%B3%E4%BA%8EVisual-Studio/">用 Visual Studio 刷题时遇到的两个 C++ 问题</a>
             
         </section>
 
@@ -615,32 +375,11 @@
 
 
 </div>
-_
 
-    <div id="gitalk-container"></div>
-    <link rel="stylesheet" href="//unpkg.com/gitalk/dist/gitalk.css">
-<script src="//unpkg.com/gitalk/dist/gitalk.min.js"></script>
-<script src="//cdn.bootcss.com/blueimp-md5/2.10.0/js/md5.js"></script>
-<div id="gitalk-container"></div>
-<script type="text/javascript">
-      var gitalk = new Gitalk({
-        clientID: '0ad73a00ab86ccc5faef',
-        clientSecret: 'be1d314bda9d1fb1c6603dbfa58ec2215f865a54',
-        repo: 'Medicore01.github.io',
-        owner: 'Medicore01',
-        admin: 'Medicore01',
-        id: md5(location.pathname),      
-        labels: 'Gitalk'.split(',').filter(l => l),
-        perPage: 10,
-        pagerDirection: 'last',
-        createIssueManually: true,
-        distractionFreeMode: false
-      })
-      gitalk.render('gitalk-container')
-</script>
 
-            </div>
-            <footer id="footer" class="footer">
+
+</main>
+        <footer id="footer" class="footer">
     <div class="copyright">
         <span>© Rorschach  
             <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
@@ -663,221 +402,4 @@ _
 
     </div>
 </body>
-
-<script>
-
-!
-
-function() {
-
-function n(n, e, t) {
-
-return n.getAttribute(e) || t
-
-}
-
-function e(n) {
-
-return document.getElementsByTagName(n)
-
-}
-
-function t() {var t = e("script"),
-
-o = t.length,
-
-i = t[o - 1];
-
-return {
-
-l: o,
-
-z: n(i, "zIndex", -1), //置于主页面背后
-
-o: n(i, "opacity", .5), //线条透明度
-
-c: n(i, "color", "0,0,0"), //线条颜色
-
-n: n(i, "count", 100) //线条数量
-
-}
-
-}
-
-function o() {
-
-a = m.width = window.innerWidth ||
-
-document.documentElement.clientWidth || document.body.clientWidth,
-
-c = m.height = window.innerHeight ||
-
-document.documentElement.clientHeight || document.body.clientHeight
-
-}
-
-function i() {
-
-r.clearRect(0, 0, a, c);
-
-var n, e, t, o, m, l;
-
-s.forEach(function(i, x) {
-
-for (i.x += i.xa, i.y += i.ya, i.xa *= i.x > a || i.x < 0 ? -1 :
-
-1, i.ya *= i.y > c || i.y < 0 ? -1 : 1, r.fillRect(i.x - .5, i.y - .5, 1,
-
-1), e = x + 1; e < u.length; e++) n = u[e],
-
-null !== n.x && null !== n.y && (o = i.x - n.x, m = i.y - n.y, l
-
-= o * o + m * m, l < n.max && (n === y && l >= n.max / 2 && (i.x -= .03 * o,
-
-i.y -= .03 * m), t = (n.max - l) / n.max, r.beginPath(), r.lineWidth = t /
-
-2, r.strokeStyle = "rgba(" + d.c + "," + (t + .2) + ")", r.moveTo(i.x, i.y),
-
-r.lineTo(n.x, n.y), r.stroke()))
-
-}),
-
-x(i)
-
-}
-
-var a, c, u, m = document.createElement("canvas"),
-
-d = t(),
-
-l = "c_n" + d.l,
-
-r = m.getContext("2d"),
-
-x = window.requestAnimationFrame || window.webkitRequestAnimationFrame
-
-|| window.mozRequestAnimationFrame || window.oRequestAnimationFrame ||
-
-window.msRequestAnimationFrame ||
-
-function(n) {
-
-window.setTimeout(n, 1e3 / 45)
-
-},
-
-w = Math.random,
-
-y = {
-
-x: null,
-
-y: null,
-
-max: 2e4
-
-};
-
-m.id = l,
-
-m.style.cssText = "position:fixed;top:0;left:0;z-index:" + d.z +
-
-";opacity:" + d.o,
-
-e("body")[0].appendChild(m),
-
-o(),
-
-window.onresize = o,
-
-window.onmousemove = function(n) {
-
-n = n || window.event,
-
-y.x = n.clientX,
-
-y.y = n.clientY},
-
-window.onmouseout = function() {
-
-y.x = null,
-
-y.y = null
-
-};
-
-for (var s = [], f = 0; d.n > f; f++) {
-
-var h = w() * a,
-
-g = w() * c,
-
-v = 2 * w() - 1,
-
-p = 2 * w() - 1;
-
-s.push({
-
-x: h,
-
-y: g,
-
-xa: v,
-
-ya: p,
-
-max: 6e3
-
-})
-
-}
-
-u = s.concat([y]),
-
-setTimeout(function() {
-
-i()
-
-},
-
-100)
-
-} ();
-
-</script>
-<script src="https://cdn.bootcss.com/jquery/3.2.1/jquery.js"></script>
-    <script> function snow() { 
-        //1、定义一片雪花模板 
-        var flake = $("<div>").css({ "position": "absolute", "z-index":"-1", "color": "#00F" }).html("🍁"); 
-        //获取页面的宽度，利用这个数来算出，雪花开始时left的值 
-        var documentWidth = $(document).width(); 
-        //获取页面的高度 相当于雪花下落结束时Y轴的位置 
-        var documentHieght = $(document).height(); 
-        //定义生成一片雪花的毫秒数 
-        var millisec = 500; 
-        //2、设置第一个定时器，周期性定时器，每隔一段时间（millisec）生成一片雪花； 
-        setInterval(function() { 
-            //随机生成雪花下落 开始 时left的值，相当于开始时X轴的位置 
-            var startLeft = Math.random() * documentWidth; 
-            //随机生成雪花下落 结束 时left的值，相当于结束时X轴的位置 
-            var endLeft = Math.random() * documentWidth; 
-            //随机生成雪花大小 
-            var flakeSize = 20 + 20 * Math.random(); 
-            //随机生成雪花下落持续时间 
-            var durationTime = 7000 + 7000 * Math.random(); 
-            //随机生成雪花下落 开始 时的透明度 
-            var startOpacity = 0.7 + 0.3 * Math.random(); 
-            //随机生成雪花下落 结束 时的透明度 
-            var endOpacity = 0.2 + 0.2 * Math.random(); 
-            //3、克隆一个雪花模板,定义雪花的初始样式，拼接到页面中 
-            flake.clone().appendTo($("body")).css({ "left": startLeft, "opacity": startOpacity, "font-size": flakeSize, "top": "-25px", }).animate({ 
-                //执行动画 
-                "left": endLeft, "opacity": endOpacity, "top": documentHieght }, durationTime, function() { 
-                    //4、当雪花落下后，删除雪花。 
-                    $(this).remove(); 
-            });
-        }, millisec); 
-    }; 
-    snow(); 
-</script>
 </html>

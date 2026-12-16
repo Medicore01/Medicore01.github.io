@@ -3,16 +3,18 @@
 <head>
     <meta charset="UTF-8">
 <meta name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+      content="width=device-width, initial-scale=1.0">
 <meta http-equiv="X-UA-Compatible" content="ie=edge">
 
     <meta name="author" content="Rorschach">
 
 
 
+    <meta name="description" content="用一组完整的偶校验算例，演示如何放置校验位、计算校验值并定位第 6 位错误。">
 
 
-<title>海明校验码的生成 | Rorschach&#39;s Blog</title>
+
+<title>海明码怎么算？从 11 位数据到单比特纠错 | Rorschach&#39;s Blog</title>
 
 
 
@@ -25,12 +27,16 @@
     
     <link rel="stylesheet" href="/css/style.css">
     
+    <link rel="stylesheet" href="/css/reading.css">
+    
 
 
 
     <!-- scripts list from _config.yml -->
     
     <script src="/js/script.js"></script>
+    
+    <script src="/js/search.js"></script>
     
     <script src="/js/tocbot.min.js"></script>
     
@@ -46,28 +52,12 @@
 <meta name="generator" content="Hexo 6.3.0">
 <style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
 </head>
-
 <body>
-
-
     <script>
-        // this function is used to check current theme before page loaded.
-        (() => {
-            const currentTheme = window.localStorage && window.localStorage.getItem('theme') || '';
-            const isDark = currentTheme === 'dark';
-            const pagebody = document.getElementsByTagName('body')[0]
-            if (isDark) {
-                pagebody.classList.add('dark-theme');
-                // mobile
-                document.getElementById("mobile-toggle-theme").innerText = "· Dark"
-            } else {
-                pagebody.classList.remove('dark-theme');
-                // mobile
-                document.getElementById("mobile-toggle-theme").innerText = "· Light"
-            }
-        })();
+        try {
+            document.body.classList.toggle('dark-theme', localStorage.getItem('theme') === 'dark');
+        } catch {}
     </script>
-    
     <div class="wrapper">
         <header>
     <nav class="navbar">
@@ -83,17 +73,17 @@
                 
                     <a class="menu-item" href="/about">🦀关于</a>
                 
-                
+
                 <!-- Search Box -->
                 <div class="search-container">
-                    <div class="search-icon" id="search-toggle">🔍</div>
+                    <button type="button" aria-label="搜索文章" class="search-icon" id="search-toggle">🔍</button>
                     <div class="search-box" id="search-box">
-                        <input type="text" id="search-input" placeholder="搜索文章...">
+                        <input type="text" id="search-input" aria-label="搜索文章" placeholder="搜索标题、标签或正文">
                         <div id="search-results"></div>
                     </div>
                 </div>
-                
-                <input id="switch_default" type="checkbox" class="switch_default">
+
+                <input id="switch_default" aria-label="深色模式" type="checkbox" class="switch_default">
                 <label for="switch_default" class="toggleBtn"></label>
             </div>
         </div>
@@ -104,9 +94,9 @@
         <div class="container">
             <div class="navbar-header">
                 <div>
-                    <a href="/">Rorschach&#39;s Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                    <a href="/">Rorschach&#39;s Blog</a><button type="button" id="mobile-toggle-theme">· 浅色</button>
                 </div>
-                <div class="menu-toggle" onclick="mobileBtn()">&#9776; Menu</div>
+                <div class="menu-toggle" onclick="mobileBtn()">&#9776; 菜单</div>
             </div>
             <div class="menu" id="mobile-menu">
                 
@@ -118,12 +108,12 @@
                 
                     <a class="menu-item" href="/about">🦀关于</a>
                 
-                
+
                 <!-- Mobile Search Box -->
                 <div class="search-container mobile-search">
-                    <div class="search-icon" id="mobile-search-toggle">🔍 搜索</div>
+                    <button type="button" aria-label="搜索文章" class="search-icon" id="mobile-search-toggle">🔍 搜索</button>
                     <div class="search-box mobile-search-box" id="mobile-search-box">
-                        <input type="text" id="mobile-search-input" placeholder="搜索文章...">
+                        <input type="text" id="mobile-search-input" aria-label="搜索文章" placeholder="搜索标题、标签或正文">
                         <div id="mobile-search-results"></div>
                     </div>
                 </div>
@@ -144,222 +134,18 @@
             mobileMenu.classList.add("active")
         }
     }
-
-    // Search functionality
-    document.addEventListener('DOMContentLoaded', function() {
-        const searchToggle = document.getElementById('search-toggle');
-        const searchBox = document.getElementById('search-box');
-        const searchInput = document.getElementById('search-input');
-        const searchResults = document.getElementById('search-results');
-        
-        // Mobile search elements
-        const mobileSearchToggle = document.getElementById('mobile-search-toggle');
-        const mobileSearchBox = document.getElementById('mobile-search-box');
-        const mobileSearchInput = document.getElementById('mobile-search-input');
-        const mobileSearchResults = document.getElementById('mobile-search-results');
-        
-        let searchData = [];
-
-        // Toggle desktop search box
-        searchToggle.addEventListener('click', function(e) {
-            e.stopPropagation();
-            searchBox.classList.toggle('active');
-            if (searchBox.classList.contains('active')) {
-                searchInput.focus();
-                loadSearchData();
-            }
-        });
-
-        // Toggle mobile search box
-        if (mobileSearchToggle) {
-            mobileSearchToggle.addEventListener('click', function(e) {
-                e.stopPropagation();
-                mobileSearchBox.classList.toggle('active');
-                if (mobileSearchBox.classList.contains('active')) {
-                    mobileSearchInput.focus();
-                    loadSearchData();
-                }
-            });
-        }
-
-        // Close search boxes when clicking outside
-        document.addEventListener('click', function(e) {
-            // Close desktop search
-            if (!searchBox.contains(e.target) && e.target !== searchToggle) {
-                searchBox.classList.remove('active');
-            }
-            
-            // Close mobile search
-            if (mobileSearchBox && !mobileSearchBox.contains(e.target) && e.target !== mobileSearchToggle) {
-                mobileSearchBox.classList.remove('active');
-            }
-        });
-
-        // Load search data from search.xml
-        function loadSearchData() {
-            if (searchData.length > 0) return;
-
-            fetch('/search.xml')
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Network response was not ok');
-                    }
-                    return response.text();
-                })
-                .then(str => {
-                    // Handle potential encoding issues
-                    const decodedStr = decodeHTMLEntities(str);
-                    const parser = new DOMParser();
-                    const xml = parser.parseFromString(decodedStr, "application/xml");
-                    
-                    // Check for XML parsing errors
-                    const parseError = xml.getElementsByTagName("parsererror")[0];
-                    if (parseError) {
-                        throw new Error('XML parsing error: ' + parseError.textContent);
-                    }
-                    
-                    const items = xml.getElementsByTagName('entry');
-                    
-                    if (items.length === 0) {
-                        console.warn('No entries found in search.xml');
-                        return;
-                    }
-                    
-                    searchData = Array.from(items).map(item => {
-                        const title = item.getElementsByTagName('title')[0]?.textContent || '';
-                        const link = item.getElementsByTagName('link')[0]?.getAttribute('href') || 
-                                   item.getElementsByTagName('url')[0]?.textContent || '';
-                        const content = item.getElementsByTagName('content')[0]?.textContent || '';
-                        
-                        return {
-                            title: title,
-                            link: link,
-                            content: content
-                        };
-                    });
-                    
-                    console.log('Search data loaded successfully:', searchData.length, 'items');
-                })
-                .catch(error => {
-                    console.error('Error loading search data:', error);
-                    searchResults.innerHTML = '<div class="no-results">搜索数据加载失败</div>';
-                });
-        }
-
-        // Helper function to decode HTML entities
-        function decodeHTMLEntities(text) {
-            const textArea = document.createElement('textarea');
-            textArea.innerHTML = text;
-            return textArea.value;
-        }
-
-        // Perform desktop search
-        searchInput.addEventListener('input', function() {
-            const query = this.value.trim().toLowerCase();
-            
-            if (query.length === 0) {
-                searchResults.innerHTML = '';
-                return;
-            }
-
-            const results = searchData.filter(item => {
-                return item.title.toLowerCase().includes(query) || 
-                       item.content.toLowerCase().includes(query);
-            });
-
-            displayResults(results, query, searchResults);
-        });
-
-        // Perform mobile search
-        if (mobileSearchInput) {
-            mobileSearchInput.addEventListener('input', function() {
-                const query = this.value.trim().toLowerCase();
-                
-                if (query.length === 0) {
-                    mobileSearchResults.innerHTML = '';
-                    return;
-                }
-
-                const results = searchData.filter(item => {
-                    return item.title.toLowerCase().includes(query) || 
-                           item.content.toLowerCase().includes(query);
-                });
-
-                displayResults(results, query, mobileSearchResults);
-            });
-        }
-
-        // Display search results
-        function displayResults(results, query, resultsContainer) {
-            if (results.length === 0) {
-                resultsContainer.innerHTML = '<div class="no-results">没有找到相关文章</div>';
-                return;
-            }
-
-            const resultsHtml = results.map(item => {
-                const title = highlightText(item.title, query);
-                const excerpt = getExcerpt(item.content, query);
-                
-                return `
-                    <div class="search-result-item" onclick="window.location.href='${item.link}'">
-                        <div class="search-result-title">${title}</div>
-                        <div class="search-result-excerpt">${excerpt}</div>
-                    </div>
-                `;
-            }).join('');
-
-            resultsContainer.innerHTML = resultsHtml;
-        }
-
-        // Highlight matching text
-        function highlightText(text, query) {
-            if (!query) return text;
-            const regex = new RegExp(`(${query})`, 'gi');
-            return text.replace(regex, '<mark>$1</mark>');
-        }
-
-        // Get excerpt with highlighted query
-        function getExcerpt(content, query) {
-            const plainText = content.replace(/<[^>]*>/g, '');
-            const index = plainText.toLowerCase().indexOf(query);
-            
-            if (index === -1) {
-                return plainText.substring(0, 100) + '...';
-            }
-
-            const start = Math.max(0, index - 30);
-            const end = Math.min(plainText.length, index + query.length + 70);
-            let excerpt = plainText.substring(start, end);
-            
-            if (start > 0) excerpt = '...' + excerpt;
-            if (end < plainText.length) excerpt = excerpt + '...';
-            
-            return highlightText(excerpt, query);
-        }
-
-        // Handle Enter key to navigate to first result
-        searchInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') {
-                const firstResult = searchResults.querySelector('.search-result-item');
-                if (firstResult) {
-                    firstResult.click();
-                }
-            }
-        });
-    });
 </script>
 
-            <div class="main">
-                <div class="container">
+        <main class="main"><div class="container">
     
     
         <div class="post-toc">
     <div class="tocbot-list">
     </div>
     <div class="tocbot-list-menu">
-        <a class="tocbot-toc-expand" onclick="expand_toc()">Expand all</a>
-        <a onclick="go_top()">Back to top</a>
-        <a onclick="go_bottom()">Go to bottom</a>
+        <a class="tocbot-toc-expand" onclick="expand_toc()">展开全部</a>
+        <a onclick="go_top()">回到顶部</a>
+        <a onclick="go_bottom()">跳到底部</a>
     </div>
 </div>
 
@@ -397,7 +183,7 @@
         tocbot.refresh(obj_merge(tocbot_default_config, {
             collapseDepth: expanded ? 1 : DEPTH_MAX
         }));
-        b.innerText = expanded ? 'Expand all' : 'Collapse all';
+        b.innerText = expanded ? '展开全部' : '折叠目录';
     }
 
     function go_top() {
@@ -417,282 +203,90 @@
         return target;
     }
 </script>
+
     
 
     
     <article class="post-wrap">
         <header class="post-header">
-            <h1 class="post-title">海明校验码的生成</h1>
+            <h1 class="post-title">海明码怎么算？从 11 位数据到单比特纠错</h1>
             
                 <div class="post-meta">
                     
-                        作者: <a itemprop="author" rel="author" href="/">Rorschach</a>
-                    
-    
-                    
-                        <span class="post-time">
-                        日期: <a href="#">2024年03月28日&nbsp;&nbsp;17:20:45</a>
-                        </span>
+                        <a rel="author" href="/about/">Rorschach</a>
                     
                     
-                        <span class="post-category">
-                    分类:
-                            
-                                <a href="/categories/%E5%AD%A6%E4%B9%A0%E6%80%BB%E7%BB%93/">学习总结</a>
-                            
-                        </span>
+                        <time datetime="2024-03-28">发布于 2024-03-28</time>
+                        
+                            <time datetime="2026-12-16">更新于 2026-12-16</time>
+                        
+                    
+                    
+                        <a href="/categories/%E5%BC%80%E5%8F%91%E7%AC%94%E8%AE%B0/">开发笔记</a>
                     
                 </div>
             
         </header>
-    
+        
+            <details class="article-index">
+                <summary>文章目录</summary>
+                <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%9C%80%E8%A6%81%E5%87%A0%E4%B8%AA%E6%A0%A1%E9%AA%8C%E4%BD%8D"><span class="toc-text">需要几个校验位</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E%E5%8F%B3%E5%90%91%E5%B7%A6%E7%BC%96%E5%8F%B7"><span class="toc-text">从右向左编号</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A9%E6%AF%8F%E4%B8%80%E7%BB%84%E7%9A%84-1-%E9%83%BD%E6%98%AF%E5%81%B6%E6%95%B0%E4%B8%AA"><span class="toc-text">让每一组的 1 都是偶数个</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BF%BB%E8%BD%AC%E4%B8%80%E4%BD%8D%E8%AF%95%E8%AF%95"><span class="toc-text">翻转一位试试</span></a></li></ol>
+            </details>
+        
         <div class="post-content">
-            <p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/2694bf57-65c4-4cda-9c4e-89021ab19366.png"></p>
-<p>要想生成海明校验码一共需要完成以下四步：</p>
-<ul>
-<li><p>确定海明校验位的位数</p>
-</li>
-<li><p>确定校验位的位置</p>
-</li>
-<li><p>确定校验位的值</p>
-</li>
-<li><p>得出海明编码：信息位+校验位</p>
-</li>
-</ul>
-<h2 id="1-确定海明检验位的位数"><a href="#1-确定海明检验位的位数" class="headerlink" title="1. 确定海明检验位的位数"></a>1. 确定海明检验位的位数</h2><p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;首先需要对待编码信息进行分组，每组一个检验位。假设待编码信息K位，分成r组，则：</p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;校验位个数为:r位，海明编码总长:N=k+r位。代码检验时，每组能产生1个指误码，若分成了r组，则指误码为r位，可能的指误代码有(2<sup>r</sup>-1)种。例如，现假设分成了4组（r=4），则有4位指误码G4，G3，G2，G1； 24种可能的指误代码如0000、0001、0010、….</p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;若指误码为全0则说明海明编码无错，其余(2^r-1)种指误代码分别用于指示(2<sup>r</sup>-1)种只有1位错的情况。</p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;海明检验位的位数与待编码信息的分组是直接相关的，k位有效信息位，r位奇偶校验位，k+r位新的海明编码需满足关系式： <strong>2<sup>r</sup> -1≧k+r</strong>，其中r要取满足该不等式的最小值。</p>
-<h2 id="2-确定校验位的位置"><a href="#2-确定校验位的位置" class="headerlink" title="2.确定校验位的位置"></a>2.确定校验位的位置</h2><p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;假设一段待编码信息为 01110011010，采用偶校验。01110011010 共11位，所以k=11，满足上述关系式的最小r应是4。那么海明校验码共有11+4=15位.由此可确定初步的表格：</p>
-<table>
-<thead>
-<tr>
-<th align="center">码字位置</th>
-<th>15</th>
-<th>14</th>
-<th>13</th>
-<th>12</th>
-<th>11</th>
-<th>10</th>
-<th>9</th>
-<th>8</th>
-<th>7</th>
-<th>6</th>
-<th>5</th>
-<th>4</th>
-<th>3</th>
-<th>2</th>
-<th>1</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="center">信息位</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td align="center">校验位</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-</tbody></table>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;校验位记为Pi（i=1，2，…，r)，分别位于第2<sup>(i-1)</sup> （i=1,2,…，r)位上，其余位依次放置被校验的数据位。</p>
-<table>
-<thead>
-<tr>
-<th align="center">码字位置</th>
-<th>15</th>
-<th>14</th>
-<th>13</th>
-<th>12</th>
-<th>11</th>
-<th>10</th>
-<th>9</th>
-<th>8</th>
-<th>7</th>
-<th>6</th>
-<th>5</th>
-<th>4</th>
-<th>3</th>
-<th>2</th>
-<th align="right">1</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="center">信息位</td>
-<td>0</td>
-<td>1</td>
-<td>1</td>
-<td>1</td>
-<td>0</td>
-<td>0</td>
-<td>1</td>
-<td></td>
-<td>1</td>
-<td>0</td>
-<td>1</td>
-<td></td>
-<td>0</td>
-<td></td>
-<td align="right"></td>
-</tr>
-<tr>
-<td align="center">校验位</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td>√</td>
-<td></td>
-<td></td>
-<td></td>
-<td>√</td>
-<td></td>
-<td>√</td>
-<td align="right">√</td>
-</tr>
-<tr>
-<td align="center">复合码字</td>
-<td>d15</td>
-<td>d14</td>
-<td>d13</td>
-<td>d12</td>
-<td>d11</td>
-<td>d10</td>
-<td>d9</td>
-<td>P8</td>
-<td>d7</td>
-<td>d6</td>
-<td>d5</td>
-<td>P4</td>
-<td>d3</td>
-<td>P2</td>
-<td align="right">P1</td>
-</tr>
-</tbody></table>
-<h2 id="3-确定校验位的值"><a href="#3-确定校验位的值" class="headerlink" title="3.确定校验位的值"></a>3.确定校验位的值</h2><p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;分组原则：有效信息位的下标等于所有参与校验该位的校验位下标之和。即：要校验的信息位的位置 i 等于校验位的位置值相加。例如：有效信息位d3，3=2+1，表明第3位分别位于P1和P2所形成的校验组里。由此原则得到每一个位置相对应的校验位表,如下：</p>
-<table>
-<thead>
-<tr>
-<th>信息位的位置</th>
-<th>对应校验位的位置值相加</th>
-<th>位于校验位对应的校验组</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>d3</td>
-<td>3=1+2</td>
-<td>P1，P2</td>
-</tr>
-<tr>
-<td>d5</td>
-<td>5=1+4</td>
-<td>P1，P4</td>
-</tr>
-<tr>
-<td>d6</td>
-<td>6=2+4</td>
-<td>P2，P4</td>
-</tr>
-<tr>
-<td>d7</td>
-<td>7=1+2+4</td>
-<td>P1，P2，P4</td>
-</tr>
-<tr>
-<td>d9</td>
-<td>9=1+8</td>
-<td>P1，P8</td>
-</tr>
-<tr>
-<td>d10</td>
-<td>10=2+8</td>
-<td>P2，P8</td>
-</tr>
-<tr>
-<td>d11</td>
-<td>11=1+2+8</td>
-<td>P1，P2，P8</td>
-</tr>
-<tr>
-<td>d12</td>
-<td>12=4+8</td>
-<td>P4，P8</td>
-</tr>
-<tr>
-<td>d13</td>
-<td>13=1+4+8</td>
-<td>P1，P4，P8</td>
-</tr>
-<tr>
-<td>d14</td>
-<td>14=2+4+8</td>
-<td>P2，P4，P8</td>
-</tr>
-<tr>
-<td>d15</td>
-<td>15=1+2+4+8</td>
-<td>P1，P2，P4，P8</td>
-</tr>
-</tbody></table>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;每个校验位参与了哪些信息位的偶校验呢？就可写出分组方案：</p>
-<center>P1=(d3,d5,d7,d9,d11,d13,d15)=0</center>         
-<center>P2=(d3,d6,d7,d10,d11,d14,d15)=0</center>
-<center>P4=(d5,d6,d7,d12,d13,d14,d15)=1</center>
-<center>  P8=(d9,d10,d11,d12,d13,d14,d15)=0</center>
+            <p>收到一串二进制数，只知道其中最多有一位出错，怎么找出那一位？用 <code>01110011010</code> 做一次偶校验，最后再故意翻转第 6 位。</p>
+<h2 id="需要几个校验位"><a href="#需要几个校验位" class="headerlink" title="需要几个校验位"></a>需要几个校验位</h2><p>有 <code>k</code> 个数据位和 <code>r</code> 个校验位时，接收端需要区分“没有错误”和 <code>k + r</code> 种单比特错误。因此，取满足 <strong>2<sup>r</sup> ≥ k + r + 1</strong> 的最小整数 r。</p>
+<p>这次 k = 11。取 3 时只有 8 种结果，取 4 时恰好有 16 种，可以表示无错以及第 1 到 15 位出错。我们用的是海明码 Hamming(15, 11)。</p>
+<h2 id="从右向左编号"><a href="#从右向左编号" class="headerlink" title="从右向左编号"></a>从右向左编号</h2><p>最右边是第 1 位。把第 1、2、4、8 位留给校验位，其余位置从左向右依次填入原来的 11 位数据。</p>
+<figure class="guide-figure"><figcaption>上行为位置，下行为填入的值。P 表示待求的校验位。</figcaption><div class="bit-strip"><span><small>15</small>0</span><span><small>14</small>1</span><span><small>13</small>1</span><span><small>12</small>1</span><span><small>11</small>0</span><span><small>10</small>0</span><span><small>9</small>1</span><span class="parity"><small>8</small>P</span><span><small>7</small>1</span><span><small>6</small>0</span><span><small>5</small>1</span><span class="parity"><small>4</small>P</span><span><small>3</small>0</span><span class="parity"><small>2</small>P</span><span class="parity"><small>1</small>P</span></div></figure>
 
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;这样就得到了各个校验位的值。</p>
-<h2 id="4-得出海明编码：信息位-校验位"><a href="#4-得出海明编码：信息位-校验位" class="headerlink" title="4. 得出海明编码：信息位+校验位"></a>4. 得出海明编码：信息位+校验位</h2><p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;将各个校验位放置到其指定的位置上，得到海明编码为011100101011000</p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;指误字G=G4G3G2G1</p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;G1=d15⊕d13⊕d11⊕d9⊕d7⊕d5⊕d3⊕P1	 </p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;G2=d15⊕d14⊕d11⊕d10⊕d7⊕d6⊕d3⊕P2  </p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;G3=d15⊕d14⊕d13⊕d12⊕d7⊕d6⊕d5⊕P4 </p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;G4=d15⊕d14⊕d13⊕d12⊕d11⊕d10⊕d9⊕P8</p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;假设d6位出错则G1=0，G2=1，G3=1，G4=0，指误字G=0110，其中指误字0110指示的是d6位置。要想纠正错误，只需对d6位进行求反操作。</p>
+<p>为什么把 2 的幂留出来？看位置的二进制写法就清楚了。第 6 位写作 <code>0110</code>，即 4 + 2，它同时受 P4 和 P2 检查。第 7 位写作 <code>0111</code>，还要多参加 P1 组。</p>
+<h2 id="让每一组的-1-都是偶数个"><a href="#让每一组的-1-都是偶数个" class="headerlink" title="让每一组的 1 都是偶数个"></a>让每一组的 1 都是偶数个</h2><p>先数每组数据里有几个 1。奇数个就补 1，偶数个就补 0。这也等价于把该组的数据位逐个异或。</p>
+<table>
+<thead>
+<tr>
+<th>校验位</th>
+<th>参与计算的数据位编号</th>
+<th>1 的个数</th>
+<th>填入</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P1</td>
+<td>3、5、7、9、11、13、15</td>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>3、6、7、10、11、14、15</td>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>5、6、7、12、13、14、15</td>
+<td>5</td>
+<td>1</td>
+</tr>
+<tr>
+<td>P8</td>
+<td>9、10、11、12、13、14、15</td>
+<td>4</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<p>按位置填回去，最终码字为 **<code>011100101011000</code>**。去掉四个校验位，应该能读回最初的 <code>01110011010</code>。</p>
+<h2 id="翻转一位试试"><a href="#翻转一位试试" class="headerlink" title="翻转一位试试"></a>翻转一位试试</h2><p>假设第 6 位从 0 变成 1，收到的就是 <code>011100101111000</code>。这次把校验位也算进去，P2 和 P4 两组有奇数个 1，另外两组仍为偶数。</p>
+<p>按 P8、P4、P2、P1 的顺序写出校验结果，得到指误字 <strong>0110</strong>。把它当二进制数读，就是十进制的 6。翻转第 6 位即可还原。</p>
+<div id="hamming-demo" class="guide-figure" hidden=""></div>
+
+<p>还有个心算方法。把收到的码字中所有值为 1 的<strong>位置编号</strong>异或起来，得到的就是指误字。比如只翻转第 8 位，只有 P8 组会失败，结果是 <code>1000</code>。</p>
+<blockquote>
+<p>这里一直假设最多有一位出错。若第 1、2 位同时翻转，指误字也是 <code>0011</code>，盲目翻转第 3 位反而会再错一位。需要单错纠正、双错检测时，可以增加一位总奇偶校验，构成扩展海明码。</p>
+</blockquote>
 
         </div>
-        
-            <section class="post-copyright">
-                
-                    <p class="copyright-item">
-                        <span>作者:</span>
-                        <span>Rorschach</span>
-                    </p>
-                
-                
-                
-                
-    
-            </section>
         
         <section class="post-tags">
             <div>
@@ -700,23 +294,23 @@
                 <span class="tag">
                     
                     
-                        <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E4%B8%8E%E5%8E%9F%E7%90%86/"># 计算机组成与原理</a>
+                        <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/"># 计算机组成原理</a>
                     
                         
                 </span>
             </div>
             <div>
-                <a href="javascript:window.history.back();">返回</a>
+                <a href="/archives/">全部文章</a>
                 <span>· </span>
                 <a href="/">首页</a>
             </div>
         </section>
         <section class="post-nav">
             
-                <a class="prev" rel="prev" href="/2024/11/12/%E6%B3%A8%E8%A7%A3%E5%A4%87%E5%BF%98%E5%BD%95/">注解备忘录</a>
+                <a class="prev" rel="prev" href="/2024/11/12/%E6%B3%A8%E8%A7%A3%E5%A4%87%E5%BF%98%E5%BD%95/">Spring 常用注解备忘录</a>
             
             
-            <a class="next" rel="next" href="/2024/03/27/happy-time/">happy-time</a>
+            <a class="next" rel="next" href="/2024/03/27/happy-time/">和小宝在成都的日子</a>
             
         </section>
 
@@ -726,32 +320,11 @@
 
 
 </div>
-_
+<script src="/js/hamming.js"></script>
 
-    <div id="gitalk-container"></div>
-    <link rel="stylesheet" href="//unpkg.com/gitalk/dist/gitalk.css">
-<script src="//unpkg.com/gitalk/dist/gitalk.min.js"></script>
-<script src="//cdn.bootcss.com/blueimp-md5/2.10.0/js/md5.js"></script>
-<div id="gitalk-container"></div>
-<script type="text/javascript">
-      var gitalk = new Gitalk({
-        clientID: '0ad73a00ab86ccc5faef',
-        clientSecret: 'be1d314bda9d1fb1c6603dbfa58ec2215f865a54',
-        repo: 'Medicore01.github.io',
-        owner: 'Medicore01',
-        admin: 'Medicore01',
-        id: md5(location.pathname),      
-        labels: 'Gitalk'.split(',').filter(l => l),
-        perPage: 10,
-        pagerDirection: 'last',
-        createIssueManually: true,
-        distractionFreeMode: false
-      })
-      gitalk.render('gitalk-container')
-</script>
 
-            </div>
-            <footer id="footer" class="footer">
+</main>
+        <footer id="footer" class="footer">
     <div class="copyright">
         <span>© Rorschach  
             <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
@@ -774,221 +347,4 @@ _
 
     </div>
 </body>
-
-<script>
-
-!
-
-function() {
-
-function n(n, e, t) {
-
-return n.getAttribute(e) || t
-
-}
-
-function e(n) {
-
-return document.getElementsByTagName(n)
-
-}
-
-function t() {var t = e("script"),
-
-o = t.length,
-
-i = t[o - 1];
-
-return {
-
-l: o,
-
-z: n(i, "zIndex", -1), //置于主页面背后
-
-o: n(i, "opacity", .5), //线条透明度
-
-c: n(i, "color", "0,0,0"), //线条颜色
-
-n: n(i, "count", 100) //线条数量
-
-}
-
-}
-
-function o() {
-
-a = m.width = window.innerWidth ||
-
-document.documentElement.clientWidth || document.body.clientWidth,
-
-c = m.height = window.innerHeight ||
-
-document.documentElement.clientHeight || document.body.clientHeight
-
-}
-
-function i() {
-
-r.clearRect(0, 0, a, c);
-
-var n, e, t, o, m, l;
-
-s.forEach(function(i, x) {
-
-for (i.x += i.xa, i.y += i.ya, i.xa *= i.x > a || i.x < 0 ? -1 :
-
-1, i.ya *= i.y > c || i.y < 0 ? -1 : 1, r.fillRect(i.x - .5, i.y - .5, 1,
-
-1), e = x + 1; e < u.length; e++) n = u[e],
-
-null !== n.x && null !== n.y && (o = i.x - n.x, m = i.y - n.y, l
-
-= o * o + m * m, l < n.max && (n === y && l >= n.max / 2 && (i.x -= .03 * o,
-
-i.y -= .03 * m), t = (n.max - l) / n.max, r.beginPath(), r.lineWidth = t /
-
-2, r.strokeStyle = "rgba(" + d.c + "," + (t + .2) + ")", r.moveTo(i.x, i.y),
-
-r.lineTo(n.x, n.y), r.stroke()))
-
-}),
-
-x(i)
-
-}
-
-var a, c, u, m = document.createElement("canvas"),
-
-d = t(),
-
-l = "c_n" + d.l,
-
-r = m.getContext("2d"),
-
-x = window.requestAnimationFrame || window.webkitRequestAnimationFrame
-
-|| window.mozRequestAnimationFrame || window.oRequestAnimationFrame ||
-
-window.msRequestAnimationFrame ||
-
-function(n) {
-
-window.setTimeout(n, 1e3 / 45)
-
-},
-
-w = Math.random,
-
-y = {
-
-x: null,
-
-y: null,
-
-max: 2e4
-
-};
-
-m.id = l,
-
-m.style.cssText = "position:fixed;top:0;left:0;z-index:" + d.z +
-
-";opacity:" + d.o,
-
-e("body")[0].appendChild(m),
-
-o(),
-
-window.onresize = o,
-
-window.onmousemove = function(n) {
-
-n = n || window.event,
-
-y.x = n.clientX,
-
-y.y = n.clientY},
-
-window.onmouseout = function() {
-
-y.x = null,
-
-y.y = null
-
-};
-
-for (var s = [], f = 0; d.n > f; f++) {
-
-var h = w() * a,
-
-g = w() * c,
-
-v = 2 * w() - 1,
-
-p = 2 * w() - 1;
-
-s.push({
-
-x: h,
-
-y: g,
-
-xa: v,
-
-ya: p,
-
-max: 6e3
-
-})
-
-}
-
-u = s.concat([y]),
-
-setTimeout(function() {
-
-i()
-
-},
-
-100)
-
-} ();
-
-</script>
-<script src="https://cdn.bootcss.com/jquery/3.2.1/jquery.js"></script>
-    <script> function snow() { 
-        //1、定义一片雪花模板 
-        var flake = $("<div>").css({ "position": "absolute", "z-index":"-1", "color": "#00F" }).html("🍁"); 
-        //获取页面的宽度，利用这个数来算出，雪花开始时left的值 
-        var documentWidth = $(document).width(); 
-        //获取页面的高度 相当于雪花下落结束时Y轴的位置 
-        var documentHieght = $(document).height(); 
-        //定义生成一片雪花的毫秒数 
-        var millisec = 500; 
-        //2、设置第一个定时器，周期性定时器，每隔一段时间（millisec）生成一片雪花； 
-        setInterval(function() { 
-            //随机生成雪花下落 开始 时left的值，相当于开始时X轴的位置 
-            var startLeft = Math.random() * documentWidth; 
-            //随机生成雪花下落 结束 时left的值，相当于结束时X轴的位置 
-            var endLeft = Math.random() * documentWidth; 
-            //随机生成雪花大小 
-            var flakeSize = 20 + 20 * Math.random(); 
-            //随机生成雪花下落持续时间 
-            var durationTime = 7000 + 7000 * Math.random(); 
-            //随机生成雪花下落 开始 时的透明度 
-            var startOpacity = 0.7 + 0.3 * Math.random(); 
-            //随机生成雪花下落 结束 时的透明度 
-            var endOpacity = 0.2 + 0.2 * Math.random(); 
-            //3、克隆一个雪花模板,定义雪花的初始样式，拼接到页面中 
-            flake.clone().appendTo($("body")).css({ "left": startLeft, "opacity": startOpacity, "font-size": flakeSize, "top": "-25px", }).animate({ 
-                //执行动画 
-                "left": endLeft, "opacity": endOpacity, "top": documentHieght }, durationTime, function() { 
-                    //4、当雪花落下后，删除雪花。 
-                    $(this).remove(); 
-            });
-        }, millisec); 
-    }; 
-    snow(); 
-</script>
 </html>

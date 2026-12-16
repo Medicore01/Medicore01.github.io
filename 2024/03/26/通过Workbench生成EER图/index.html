@@ -3,16 +3,18 @@
 <head>
     <meta charset="UTF-8">
 <meta name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+      content="width=device-width, initial-scale=1.0">
 <meta http-equiv="X-UA-Compatible" content="ie=edge">
 
     <meta name="author" content="Rorschach">
 
 
 
+    <meta name="description" content="通过逆向工程导入表结构，用订单和客户两张表示范如何检查图中缺失的外键连线。">
 
 
-<title>利用 Mysql Workbench生成EER图 | Rorschach&#39;s Blog</title>
+
+<title>用 MySQL Workbench 从现有数据库生成 EER 图 | Rorschach&#39;s Blog</title>
 
 
 
@@ -25,12 +27,16 @@
     
     <link rel="stylesheet" href="/css/style.css">
     
+    <link rel="stylesheet" href="/css/reading.css">
+    
 
 
 
     <!-- scripts list from _config.yml -->
     
     <script src="/js/script.js"></script>
+    
+    <script src="/js/search.js"></script>
     
     <script src="/js/tocbot.min.js"></script>
     
@@ -46,28 +52,12 @@
 <meta name="generator" content="Hexo 6.3.0">
 <style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
 </head>
-
 <body>
-
-
     <script>
-        // this function is used to check current theme before page loaded.
-        (() => {
-            const currentTheme = window.localStorage && window.localStorage.getItem('theme') || '';
-            const isDark = currentTheme === 'dark';
-            const pagebody = document.getElementsByTagName('body')[0]
-            if (isDark) {
-                pagebody.classList.add('dark-theme');
-                // mobile
-                document.getElementById("mobile-toggle-theme").innerText = "· Dark"
-            } else {
-                pagebody.classList.remove('dark-theme');
-                // mobile
-                document.getElementById("mobile-toggle-theme").innerText = "· Light"
-            }
-        })();
+        try {
+            document.body.classList.toggle('dark-theme', localStorage.getItem('theme') === 'dark');
+        } catch {}
     </script>
-    
     <div class="wrapper">
         <header>
     <nav class="navbar">
@@ -83,17 +73,17 @@
                 
                     <a class="menu-item" href="/about">🦀关于</a>
                 
-                
+
                 <!-- Search Box -->
                 <div class="search-container">
-                    <div class="search-icon" id="search-toggle">🔍</div>
+                    <button type="button" aria-label="搜索文章" class="search-icon" id="search-toggle">🔍</button>
                     <div class="search-box" id="search-box">
-                        <input type="text" id="search-input" placeholder="搜索文章...">
+                        <input type="text" id="search-input" aria-label="搜索文章" placeholder="搜索标题、标签或正文">
                         <div id="search-results"></div>
                     </div>
                 </div>
-                
-                <input id="switch_default" type="checkbox" class="switch_default">
+
+                <input id="switch_default" aria-label="深色模式" type="checkbox" class="switch_default">
                 <label for="switch_default" class="toggleBtn"></label>
             </div>
         </div>
@@ -104,9 +94,9 @@
         <div class="container">
             <div class="navbar-header">
                 <div>
-                    <a href="/">Rorschach&#39;s Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                    <a href="/">Rorschach&#39;s Blog</a><button type="button" id="mobile-toggle-theme">· 浅色</button>
                 </div>
-                <div class="menu-toggle" onclick="mobileBtn()">&#9776; Menu</div>
+                <div class="menu-toggle" onclick="mobileBtn()">&#9776; 菜单</div>
             </div>
             <div class="menu" id="mobile-menu">
                 
@@ -118,12 +108,12 @@
                 
                     <a class="menu-item" href="/about">🦀关于</a>
                 
-                
+
                 <!-- Mobile Search Box -->
                 <div class="search-container mobile-search">
-                    <div class="search-icon" id="mobile-search-toggle">🔍 搜索</div>
+                    <button type="button" aria-label="搜索文章" class="search-icon" id="mobile-search-toggle">🔍 搜索</button>
                     <div class="search-box mobile-search-box" id="mobile-search-box">
-                        <input type="text" id="mobile-search-input" placeholder="搜索文章...">
+                        <input type="text" id="mobile-search-input" aria-label="搜索文章" placeholder="搜索标题、标签或正文">
                         <div id="mobile-search-results"></div>
                     </div>
                 </div>
@@ -144,277 +134,132 @@
             mobileMenu.classList.add("active")
         }
     }
-
-    // Search functionality
-    document.addEventListener('DOMContentLoaded', function() {
-        const searchToggle = document.getElementById('search-toggle');
-        const searchBox = document.getElementById('search-box');
-        const searchInput = document.getElementById('search-input');
-        const searchResults = document.getElementById('search-results');
-        
-        // Mobile search elements
-        const mobileSearchToggle = document.getElementById('mobile-search-toggle');
-        const mobileSearchBox = document.getElementById('mobile-search-box');
-        const mobileSearchInput = document.getElementById('mobile-search-input');
-        const mobileSearchResults = document.getElementById('mobile-search-results');
-        
-        let searchData = [];
-
-        // Toggle desktop search box
-        searchToggle.addEventListener('click', function(e) {
-            e.stopPropagation();
-            searchBox.classList.toggle('active');
-            if (searchBox.classList.contains('active')) {
-                searchInput.focus();
-                loadSearchData();
-            }
-        });
-
-        // Toggle mobile search box
-        if (mobileSearchToggle) {
-            mobileSearchToggle.addEventListener('click', function(e) {
-                e.stopPropagation();
-                mobileSearchBox.classList.toggle('active');
-                if (mobileSearchBox.classList.contains('active')) {
-                    mobileSearchInput.focus();
-                    loadSearchData();
-                }
-            });
-        }
-
-        // Close search boxes when clicking outside
-        document.addEventListener('click', function(e) {
-            // Close desktop search
-            if (!searchBox.contains(e.target) && e.target !== searchToggle) {
-                searchBox.classList.remove('active');
-            }
-            
-            // Close mobile search
-            if (mobileSearchBox && !mobileSearchBox.contains(e.target) && e.target !== mobileSearchToggle) {
-                mobileSearchBox.classList.remove('active');
-            }
-        });
-
-        // Load search data from search.xml
-        function loadSearchData() {
-            if (searchData.length > 0) return;
-
-            fetch('/search.xml')
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Network response was not ok');
-                    }
-                    return response.text();
-                })
-                .then(str => {
-                    // Handle potential encoding issues
-                    const decodedStr = decodeHTMLEntities(str);
-                    const parser = new DOMParser();
-                    const xml = parser.parseFromString(decodedStr, "application/xml");
-                    
-                    // Check for XML parsing errors
-                    const parseError = xml.getElementsByTagName("parsererror")[0];
-                    if (parseError) {
-                        throw new Error('XML parsing error: ' + parseError.textContent);
-                    }
-                    
-                    const items = xml.getElementsByTagName('entry');
-                    
-                    if (items.length === 0) {
-                        console.warn('No entries found in search.xml');
-                        return;
-                    }
-                    
-                    searchData = Array.from(items).map(item => {
-                        const title = item.getElementsByTagName('title')[0]?.textContent || '';
-                        const link = item.getElementsByTagName('link')[0]?.getAttribute('href') || 
-                                   item.getElementsByTagName('url')[0]?.textContent || '';
-                        const content = item.getElementsByTagName('content')[0]?.textContent || '';
-                        
-                        return {
-                            title: title,
-                            link: link,
-                            content: content
-                        };
-                    });
-                    
-                    console.log('Search data loaded successfully:', searchData.length, 'items');
-                })
-                .catch(error => {
-                    console.error('Error loading search data:', error);
-                    searchResults.innerHTML = '<div class="no-results">搜索数据加载失败</div>';
-                });
-        }
-
-        // Helper function to decode HTML entities
-        function decodeHTMLEntities(text) {
-            const textArea = document.createElement('textarea');
-            textArea.innerHTML = text;
-            return textArea.value;
-        }
-
-        // Perform desktop search
-        searchInput.addEventListener('input', function() {
-            const query = this.value.trim().toLowerCase();
-            
-            if (query.length === 0) {
-                searchResults.innerHTML = '';
-                return;
-            }
-
-            const results = searchData.filter(item => {
-                return item.title.toLowerCase().includes(query) || 
-                       item.content.toLowerCase().includes(query);
-            });
-
-            displayResults(results, query, searchResults);
-        });
-
-        // Perform mobile search
-        if (mobileSearchInput) {
-            mobileSearchInput.addEventListener('input', function() {
-                const query = this.value.trim().toLowerCase();
-                
-                if (query.length === 0) {
-                    mobileSearchResults.innerHTML = '';
-                    return;
-                }
-
-                const results = searchData.filter(item => {
-                    return item.title.toLowerCase().includes(query) || 
-                           item.content.toLowerCase().includes(query);
-                });
-
-                displayResults(results, query, mobileSearchResults);
-            });
-        }
-
-        // Display search results
-        function displayResults(results, query, resultsContainer) {
-            if (results.length === 0) {
-                resultsContainer.innerHTML = '<div class="no-results">没有找到相关文章</div>';
-                return;
-            }
-
-            const resultsHtml = results.map(item => {
-                const title = highlightText(item.title, query);
-                const excerpt = getExcerpt(item.content, query);
-                
-                return `
-                    <div class="search-result-item" onclick="window.location.href='${item.link}'">
-                        <div class="search-result-title">${title}</div>
-                        <div class="search-result-excerpt">${excerpt}</div>
-                    </div>
-                `;
-            }).join('');
-
-            resultsContainer.innerHTML = resultsHtml;
-        }
-
-        // Highlight matching text
-        function highlightText(text, query) {
-            if (!query) return text;
-            const regex = new RegExp(`(${query})`, 'gi');
-            return text.replace(regex, '<mark>$1</mark>');
-        }
-
-        // Get excerpt with highlighted query
-        function getExcerpt(content, query) {
-            const plainText = content.replace(/<[^>]*>/g, '');
-            const index = plainText.toLowerCase().indexOf(query);
-            
-            if (index === -1) {
-                return plainText.substring(0, 100) + '...';
-            }
-
-            const start = Math.max(0, index - 30);
-            const end = Math.min(plainText.length, index + query.length + 70);
-            let excerpt = plainText.substring(start, end);
-            
-            if (start > 0) excerpt = '...' + excerpt;
-            if (end < plainText.length) excerpt = excerpt + '...';
-            
-            return highlightText(excerpt, query);
-        }
-
-        // Handle Enter key to navigate to first result
-        searchInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') {
-                const firstResult = searchResults.querySelector('.search-result-item');
-                if (firstResult) {
-                    firstResult.click();
-                }
-            }
-        });
-    });
 </script>
 
-            <div class="main">
-                <div class="container">
+        <main class="main"><div class="container">
     
+    
+        <div class="post-toc">
+    <div class="tocbot-list">
+    </div>
+    <div class="tocbot-list-menu">
+        <a class="tocbot-toc-expand" onclick="expand_toc()">展开全部</a>
+        <a onclick="go_top()">回到顶部</a>
+        <a onclick="go_bottom()">跳到底部</a>
+    </div>
+</div>
+
+<script>
+    var tocbot_timer;
+    var DEPTH_MAX = 6; // 为 6 时展开所有
+    var tocbot_default_config = {
+        tocSelector: '.tocbot-list',
+        contentSelector: '.post-content',
+        headingSelector: 'h1, h2, h3, h4, h5',
+        orderedList: false,
+        scrollSmooth: true,
+        onClick: extend_click,
+    };
+
+    function extend_click() {
+        clearTimeout(tocbot_timer);
+        tocbot_timer = setTimeout(function() {
+            tocbot.refresh(obj_merge(tocbot_default_config, {
+                hasInnerContainers: true
+            }));
+        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
+    }
+
+    document.ready(function() {
+        tocbot.init(obj_merge(tocbot_default_config, {
+            collapseDepth: 1
+        }));
+    });
+
+    function expand_toc() {
+        var b = document.querySelector('.tocbot-toc-expand');
+        var expanded = b.getAttribute('data-expanded');
+        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
+        tocbot.refresh(obj_merge(tocbot_default_config, {
+            collapseDepth: expanded ? 1 : DEPTH_MAX
+        }));
+        b.innerText = expanded ? '展开全部' : '折叠目录';
+    }
+
+    function go_top() {
+        window.scrollTo(0, 0);
+    }
+
+    function go_bottom() {
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function obj_merge(target, source) {
+        for (var item in source) {
+            if (source.hasOwnProperty(item)) {
+                target[item] = source[item];
+            }
+        }
+        return target;
+    }
+</script>
+
     
 
     
     <article class="post-wrap">
         <header class="post-header">
-            <h1 class="post-title">利用 Mysql Workbench生成EER图</h1>
+            <h1 class="post-title">用 MySQL Workbench 从现有数据库生成 EER 图</h1>
             
                 <div class="post-meta">
                     
-                        作者: <a itemprop="author" rel="author" href="/">Rorschach</a>
-                    
-    
-                    
-                        <span class="post-time">
-                        日期: <a href="#">2024年03月26日&nbsp;&nbsp;14:12:00</a>
-                        </span>
+                        <a rel="author" href="/about/">Rorschach</a>
                     
                     
-                        <span class="post-category">
-                    分类:
-                            
-                                <a href="/categories/%E5%AD%A6%E4%B9%A0%E6%80%BB%E7%BB%93/">学习总结</a>
-                            
-                        </span>
+                        <time datetime="2024-03-26">发布于 2024-03-26</time>
+                        
+                            <time datetime="2026-12-16">更新于 2026-12-16</time>
+                        
+                    
+                    
+                        <a href="/categories/%E5%BC%80%E5%8F%91%E7%AC%94%E8%AE%B0/">开发笔记</a>
                     
                 </div>
             
         </header>
-    
+        
+            <details class="article-index">
+                <summary>文章目录</summary>
+                <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E%E7%8E%B0%E6%9C%89%E6%95%B0%E6%8D%AE%E5%BA%93%E5%AF%BC%E5%85%A5"><span class="toc-text">从现有数据库导入</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9C%89%E8%A1%A8%E5%8D%B4%E6%B2%A1%E6%9C%89%E8%BF%9E%E7%BA%BF"><span class="toc-text">为什么有表却没有连线</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%A8%E4%B8%A4%E5%BC%A0%E7%A9%BA%E8%A1%A8%E9%AA%8C%E8%AF%81"><span class="toc-text">用两张空表验证</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B4%E7%90%86%E5%92%8C%E5%AF%BC%E5%87%BA"><span class="toc-text">整理和导出</span></a></li></ol>
+            </details>
+        
         <div class="post-content">
-            <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EER图可以较为直观的观察设计出的表相互之间的联系，这里使用 Workbnench 来演示如何生成Mysql中设计的 database 的EER图。</p>
-<ol>
-<li>进入 Workbench 选择 Database 下的 Reverse Engineer</li>
+            <p>我最初想把已经建好的 MySQL 表画成关系图，省掉在 Visio 里重新录入字段的工夫。Workbench 的 <strong>Reverse Engineer</strong> 可以直接从数据库读取结构，生成一份可编辑的模型。</p>
+<h2 id="从现有数据库导入"><a href="#从现有数据库导入" class="headerlink" title="从现有数据库导入"></a>从现有数据库导入</h2><ol>
+<li>打开 MySQL Workbench，选择 <strong>Database → Reverse Engineer</strong>。如果手里只有建表脚本，改用 <strong>File → Import → Reverse Engineer MySQL Create Script</strong>。</li>
+<li>选择已有连接，核对主机、端口和用户名。只读查看结构时，使用有权读取目标对象定义的账号即可。</li>
+<li>在 <strong>Select Schemas</strong> 勾选需要的数据库。进入对象选择页后，只导入关心的表以及它们引用的表。第一次可以先试两张关联表。</li>
+<li>勾选 <strong>Place imported objects on a diagram</strong>，执行导入并检查结果。若已生成模型但没有画布，可在模型中选择 <strong>Add Diagram</strong>，从目录拖入表。</li>
 </ol>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/7922d8e7-9fef-4189-9c96-b7f30866a427.png" alt="picture"></p>
-<ol start="2">
-<li>进入后输入相应的端口号，用户名密码等如下图</li>
-</ol>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/c9a19947-0036-46f1-882d-ca5e491dadfb.png"></p>
-<ol start="3">
-<li>选择想要转换为 EER 图的 database 点击 next</li>
-</ol>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/fe797c39-6408-4e50-9ba7-65f49863c2ab.png"></p>
-<ol start="4">
-<li>生成结果</li>
-</ol>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/98dc49f7-66d8-45f2-84a8-5e8c05d48384.png"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;原本是想找到一个能根据 Mysql 中的 database 直接生成 ER 图的工具或者方法，但是到目前为止都没有查到，只能使用 visio 等相关软件自己手动绘制，不过好在 EER 图也很直观，功能大差不差吧</p>
+<h2 id="为什么有表却没有连线"><a href="#为什么有表却没有连线" class="headerlink" title="为什么有表却没有连线"></a>为什么有表却没有连线</h2><p>假设每笔订单属于一个客户，一个客户可以暂时没有订单。图中的 <code>PK</code> 表示主键，<code>FK</code> 表示外键。</p>
+<figure class="guide-figure"><figcaption>客户与订单 · 一对多</figcaption><div class="guide-flow relation"><div><b>customers</b>id · PK<br>name</div><span>1 ↔ 0..N</span><div><b>orders</b>id · PK<br>customer_id · FK</div></div></figure>
+
+<p>从左往右读，一个客户可以有零笔或多笔订单。反过来，每笔订单都必须能找到一个客户。先检查订单表的定义。</p>
+<figure class="highlight sql"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SHOW</span> <span class="keyword">CREATE</span> <span class="keyword">TABLE</span> orders;</span><br></pre></td></tr></tbody></table></figure>
+
+<p>在结果里找类似下面的约束。</p>
+<figure class="highlight sql"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">FOREIGN</span> KEY (customer_id) <span class="keyword">REFERENCES</span> customers(id)</span><br></pre></td></tr></tbody></table></figure>
+
+<p>如果只有一个叫 <code>customer_id</code> 的普通字段，或者只建了普通索引，Workbench 无法单凭名字确认关联。也要确认两张表都导入并放到了同一张画布。上图假设外键列为 <code>NOT NULL</code>，允许为空时，订单端的业务含义也会变化。</p>
+<h2 id="用两张空表验证"><a href="#用两张空表验证" class="headerlink" title="用两张空表验证"></a>用两张空表验证</h2><p>如果想把上图复现出来，可以把下面的内容保存成一个 <code>.sql</code> 文件，走前面提到的脚本导入入口。只导入模型即可，不需要在业务库里执行这些语句。</p>
+<figure class="highlight sql"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">CREATE</span> <span class="keyword">TABLE</span> customers (</span><br><span class="line">    id <span class="type">BIGINT</span> <span class="keyword">PRIMARY</span> KEY,</span><br><span class="line">    name <span class="type">VARCHAR</span>(<span class="number">100</span>) <span class="keyword">NOT</span> <span class="keyword">NULL</span></span><br><span class="line">) ENGINE<span class="operator">=</span>InnoDB;</span><br><span class="line"></span><br><span class="line"><span class="keyword">CREATE</span> <span class="keyword">TABLE</span> orders (</span><br><span class="line">    id <span class="type">BIGINT</span> <span class="keyword">PRIMARY</span> KEY,</span><br><span class="line">    customer_id <span class="type">BIGINT</span> <span class="keyword">NOT</span> <span class="keyword">NULL</span>,</span><br><span class="line">    <span class="keyword">CONSTRAINT</span> fk_orders_customer</span><br><span class="line">        <span class="keyword">FOREIGN</span> KEY (customer_id) <span class="keyword">REFERENCES</span> customers(id)</span><br><span class="line">) ENGINE<span class="operator">=</span>InnoDB;</span><br></pre></td></tr></tbody></table></figure>
+
+<p>另存一份脚本，删掉 <code>CONSTRAINT</code> 和 <code>FOREIGN KEY</code> 两行，同时去掉 <code>customer_id</code> 那一行末尾的逗号。把它导入另一个空模型，就能对照两张图中连线的变化。</p>
+<h2 id="整理和导出"><a href="#整理和导出" class="headerlink" title="整理和导出"></a>整理和导出</h2><p>使用 <strong>Arrange → Autolayout</strong> 做一次初排，再把关联紧密的表放在一起。表太多时，可以按业务模块建立多张图。先保存 <code>.mwb</code> 模型，打开图后再从 <strong>File → Export</strong> 导出 PDF 或 PNG。</p>
+<p>如果只是给文档补图，到这里就够了。修改离线模型后，执行同步或正向工程可能改变实际数据库，画图本身无需这一步。</p>
+<p>参考 MySQL 手册的<a target="_blank" rel="noopener" href="https://dev.mysql.com/doc/workbench/en/wb-reverse-engineer-live.html">在线数据库逆向工程</a>和<a target="_blank" rel="noopener" href="https://dev.mysql.com/doc/workbench/en/wb-relationship-tools.html">外键关系工具</a>。</p>
 
         </div>
-        
-            <section class="post-copyright">
-                
-                    <p class="copyright-item">
-                        <span>作者:</span>
-                        <span>Rorschach</span>
-                    </p>
-                
-                
-                
-                
-    
-            </section>
         
         <section class="post-tags">
             <div>
@@ -422,23 +267,23 @@
                 <span class="tag">
                     
                     
-                        <a href="/tags/mysql/"># mysql</a>
+                        <a href="/tags/MySQL/"># MySQL</a>
                     
                         
                 </span>
             </div>
             <div>
-                <a href="javascript:window.history.back();">返回</a>
+                <a href="/archives/">全部文章</a>
                 <span>· </span>
                 <a href="/">首页</a>
             </div>
         </section>
         <section class="post-nav">
             
-                <a class="prev" rel="prev" href="/2024/03/27/happy-time/">happy-time</a>
+                <a class="prev" rel="prev" href="/2024/03/27/happy-time/">和小宝在成都的日子</a>
             
             
-            <a class="next" rel="next" href="/2023/11/02/%E5%85%B3%E4%BA%8EWIndows-11%E6%A1%8C%E9%9D%A2%E5%9B%BE%E6%A0%87%E8%87%AA%E5%8A%A8%E5%8F%98%E5%B0%8F/">关于WIndows 11桌面图标自动变小</a>
+            <a class="next" rel="next" href="/2023/11/02/%E5%85%B3%E4%BA%8EWIndows-11%E6%A1%8C%E9%9D%A2%E5%9B%BE%E6%A0%87%E8%87%AA%E5%8A%A8%E5%8F%98%E5%B0%8F/">Windows 11 桌面图标突然变小怎么办</a>
             
         </section>
 
@@ -448,32 +293,11 @@
 
 
 </div>
-_
 
-    <div id="gitalk-container"></div>
-    <link rel="stylesheet" href="//unpkg.com/gitalk/dist/gitalk.css">
-<script src="//unpkg.com/gitalk/dist/gitalk.min.js"></script>
-<script src="//cdn.bootcss.com/blueimp-md5/2.10.0/js/md5.js"></script>
-<div id="gitalk-container"></div>
-<script type="text/javascript">
-      var gitalk = new Gitalk({
-        clientID: '0ad73a00ab86ccc5faef',
-        clientSecret: 'be1d314bda9d1fb1c6603dbfa58ec2215f865a54',
-        repo: 'Medicore01.github.io',
-        owner: 'Medicore01',
-        admin: 'Medicore01',
-        id: md5(location.pathname),      
-        labels: 'Gitalk'.split(',').filter(l => l),
-        perPage: 10,
-        pagerDirection: 'last',
-        createIssueManually: true,
-        distractionFreeMode: false
-      })
-      gitalk.render('gitalk-container')
-</script>
 
-            </div>
-            <footer id="footer" class="footer">
+
+</main>
+        <footer id="footer" class="footer">
     <div class="copyright">
         <span>© Rorschach  
             <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
@@ -496,221 +320,4 @@ _
 
     </div>
 </body>
-
-<script>
-
-!
-
-function() {
-
-function n(n, e, t) {
-
-return n.getAttribute(e) || t
-
-}
-
-function e(n) {
-
-return document.getElementsByTagName(n)
-
-}
-
-function t() {var t = e("script"),
-
-o = t.length,
-
-i = t[o - 1];
-
-return {
-
-l: o,
-
-z: n(i, "zIndex", -1), //置于主页面背后
-
-o: n(i, "opacity", .5), //线条透明度
-
-c: n(i, "color", "0,0,0"), //线条颜色
-
-n: n(i, "count", 100) //线条数量
-
-}
-
-}
-
-function o() {
-
-a = m.width = window.innerWidth ||
-
-document.documentElement.clientWidth || document.body.clientWidth,
-
-c = m.height = window.innerHeight ||
-
-document.documentElement.clientHeight || document.body.clientHeight
-
-}
-
-function i() {
-
-r.clearRect(0, 0, a, c);
-
-var n, e, t, o, m, l;
-
-s.forEach(function(i, x) {
-
-for (i.x += i.xa, i.y += i.ya, i.xa *= i.x > a || i.x < 0 ? -1 :
-
-1, i.ya *= i.y > c || i.y < 0 ? -1 : 1, r.fillRect(i.x - .5, i.y - .5, 1,
-
-1), e = x + 1; e < u.length; e++) n = u[e],
-
-null !== n.x && null !== n.y && (o = i.x - n.x, m = i.y - n.y, l
-
-= o * o + m * m, l < n.max && (n === y && l >= n.max / 2 && (i.x -= .03 * o,
-
-i.y -= .03 * m), t = (n.max - l) / n.max, r.beginPath(), r.lineWidth = t /
-
-2, r.strokeStyle = "rgba(" + d.c + "," + (t + .2) + ")", r.moveTo(i.x, i.y),
-
-r.lineTo(n.x, n.y), r.stroke()))
-
-}),
-
-x(i)
-
-}
-
-var a, c, u, m = document.createElement("canvas"),
-
-d = t(),
-
-l = "c_n" + d.l,
-
-r = m.getContext("2d"),
-
-x = window.requestAnimationFrame || window.webkitRequestAnimationFrame
-
-|| window.mozRequestAnimationFrame || window.oRequestAnimationFrame ||
-
-window.msRequestAnimationFrame ||
-
-function(n) {
-
-window.setTimeout(n, 1e3 / 45)
-
-},
-
-w = Math.random,
-
-y = {
-
-x: null,
-
-y: null,
-
-max: 2e4
-
-};
-
-m.id = l,
-
-m.style.cssText = "position:fixed;top:0;left:0;z-index:" + d.z +
-
-";opacity:" + d.o,
-
-e("body")[0].appendChild(m),
-
-o(),
-
-window.onresize = o,
-
-window.onmousemove = function(n) {
-
-n = n || window.event,
-
-y.x = n.clientX,
-
-y.y = n.clientY},
-
-window.onmouseout = function() {
-
-y.x = null,
-
-y.y = null
-
-};
-
-for (var s = [], f = 0; d.n > f; f++) {
-
-var h = w() * a,
-
-g = w() * c,
-
-v = 2 * w() - 1,
-
-p = 2 * w() - 1;
-
-s.push({
-
-x: h,
-
-y: g,
-
-xa: v,
-
-ya: p,
-
-max: 6e3
-
-})
-
-}
-
-u = s.concat([y]),
-
-setTimeout(function() {
-
-i()
-
-},
-
-100)
-
-} ();
-
-</script>
-<script src="https://cdn.bootcss.com/jquery/3.2.1/jquery.js"></script>
-    <script> function snow() { 
-        //1、定义一片雪花模板 
-        var flake = $("<div>").css({ "position": "absolute", "z-index":"-1", "color": "#00F" }).html("🍁"); 
-        //获取页面的宽度，利用这个数来算出，雪花开始时left的值 
-        var documentWidth = $(document).width(); 
-        //获取页面的高度 相当于雪花下落结束时Y轴的位置 
-        var documentHieght = $(document).height(); 
-        //定义生成一片雪花的毫秒数 
-        var millisec = 500; 
-        //2、设置第一个定时器，周期性定时器，每隔一段时间（millisec）生成一片雪花； 
-        setInterval(function() { 
-            //随机生成雪花下落 开始 时left的值，相当于开始时X轴的位置 
-            var startLeft = Math.random() * documentWidth; 
-            //随机生成雪花下落 结束 时left的值，相当于结束时X轴的位置 
-            var endLeft = Math.random() * documentWidth; 
-            //随机生成雪花大小 
-            var flakeSize = 20 + 20 * Math.random(); 
-            //随机生成雪花下落持续时间 
-            var durationTime = 7000 + 7000 * Math.random(); 
-            //随机生成雪花下落 开始 时的透明度 
-            var startOpacity = 0.7 + 0.3 * Math.random(); 
-            //随机生成雪花下落 结束 时的透明度 
-            var endOpacity = 0.2 + 0.2 * Math.random(); 
-            //3、克隆一个雪花模板,定义雪花的初始样式，拼接到页面中 
-            flake.clone().appendTo($("body")).css({ "left": startLeft, "opacity": startOpacity, "font-size": flakeSize, "top": "-25px", }).animate({ 
-                //执行动画 
-                "left": endLeft, "opacity": endOpacity, "top": documentHieght }, durationTime, function() { 
-                    //4、当雪花落下后，删除雪花。 
-                    $(this).remove(); 
-            });
-        }, millisec); 
-    }; 
-    snow(); 
-</script>
 </html>

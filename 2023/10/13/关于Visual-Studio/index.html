@@ -3,16 +3,18 @@
 <head>
     <meta charset="UTF-8">
 <meta name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+      content="width=device-width, initial-scale=1.0">
 <meta http-equiv="X-UA-Compatible" content="ie=edge">
 
     <meta name="author" content="Rorschach">
 
 
 
+    <meta name="description" content="MSVC 找不到万能头文件，或者遇到 scanf 的 C4996 提示时，如何在项目内解决。">
 
 
-<title>关于Visual Studio | Rorschach&#39;s Blog</title>
+
+<title>用 Visual Studio 刷题时遇到的两个 C++ 问题 | Rorschach&#39;s Blog</title>
 
 
 
@@ -25,12 +27,16 @@
     
     <link rel="stylesheet" href="/css/style.css">
     
+    <link rel="stylesheet" href="/css/reading.css">
+    
 
 
 
     <!-- scripts list from _config.yml -->
     
     <script src="/js/script.js"></script>
+    
+    <script src="/js/search.js"></script>
     
     <script src="/js/tocbot.min.js"></script>
     
@@ -46,28 +52,12 @@
 <meta name="generator" content="Hexo 6.3.0">
 <style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
 </head>
-
 <body>
-
-
     <script>
-        // this function is used to check current theme before page loaded.
-        (() => {
-            const currentTheme = window.localStorage && window.localStorage.getItem('theme') || '';
-            const isDark = currentTheme === 'dark';
-            const pagebody = document.getElementsByTagName('body')[0]
-            if (isDark) {
-                pagebody.classList.add('dark-theme');
-                // mobile
-                document.getElementById("mobile-toggle-theme").innerText = "· Dark"
-            } else {
-                pagebody.classList.remove('dark-theme');
-                // mobile
-                document.getElementById("mobile-toggle-theme").innerText = "· Light"
-            }
-        })();
+        try {
+            document.body.classList.toggle('dark-theme', localStorage.getItem('theme') === 'dark');
+        } catch {}
     </script>
-    
     <div class="wrapper">
         <header>
     <nav class="navbar">
@@ -83,17 +73,17 @@
                 
                     <a class="menu-item" href="/about">🦀关于</a>
                 
-                
+
                 <!-- Search Box -->
                 <div class="search-container">
-                    <div class="search-icon" id="search-toggle">🔍</div>
+                    <button type="button" aria-label="搜索文章" class="search-icon" id="search-toggle">🔍</button>
                     <div class="search-box" id="search-box">
-                        <input type="text" id="search-input" placeholder="搜索文章...">
+                        <input type="text" id="search-input" aria-label="搜索文章" placeholder="搜索标题、标签或正文">
                         <div id="search-results"></div>
                     </div>
                 </div>
-                
-                <input id="switch_default" type="checkbox" class="switch_default">
+
+                <input id="switch_default" aria-label="深色模式" type="checkbox" class="switch_default">
                 <label for="switch_default" class="toggleBtn"></label>
             </div>
         </div>
@@ -104,9 +94,9 @@
         <div class="container">
             <div class="navbar-header">
                 <div>
-                    <a href="/">Rorschach&#39;s Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                    <a href="/">Rorschach&#39;s Blog</a><button type="button" id="mobile-toggle-theme">· 浅色</button>
                 </div>
-                <div class="menu-toggle" onclick="mobileBtn()">&#9776; Menu</div>
+                <div class="menu-toggle" onclick="mobileBtn()">&#9776; 菜单</div>
             </div>
             <div class="menu" id="mobile-menu">
                 
@@ -118,12 +108,12 @@
                 
                     <a class="menu-item" href="/about">🦀关于</a>
                 
-                
+
                 <!-- Mobile Search Box -->
                 <div class="search-container mobile-search">
-                    <div class="search-icon" id="mobile-search-toggle">🔍 搜索</div>
+                    <button type="button" aria-label="搜索文章" class="search-icon" id="mobile-search-toggle">🔍 搜索</button>
                     <div class="search-box mobile-search-box" id="mobile-search-box">
-                        <input type="text" id="mobile-search-input" placeholder="搜索文章...">
+                        <input type="text" id="mobile-search-input" aria-label="搜索文章" placeholder="搜索标题、标签或正文">
                         <div id="mobile-search-results"></div>
                     </div>
                 </div>
@@ -144,286 +134,153 @@
             mobileMenu.classList.add("active")
         }
     }
-
-    // Search functionality
-    document.addEventListener('DOMContentLoaded', function() {
-        const searchToggle = document.getElementById('search-toggle');
-        const searchBox = document.getElementById('search-box');
-        const searchInput = document.getElementById('search-input');
-        const searchResults = document.getElementById('search-results');
-        
-        // Mobile search elements
-        const mobileSearchToggle = document.getElementById('mobile-search-toggle');
-        const mobileSearchBox = document.getElementById('mobile-search-box');
-        const mobileSearchInput = document.getElementById('mobile-search-input');
-        const mobileSearchResults = document.getElementById('mobile-search-results');
-        
-        let searchData = [];
-
-        // Toggle desktop search box
-        searchToggle.addEventListener('click', function(e) {
-            e.stopPropagation();
-            searchBox.classList.toggle('active');
-            if (searchBox.classList.contains('active')) {
-                searchInput.focus();
-                loadSearchData();
-            }
-        });
-
-        // Toggle mobile search box
-        if (mobileSearchToggle) {
-            mobileSearchToggle.addEventListener('click', function(e) {
-                e.stopPropagation();
-                mobileSearchBox.classList.toggle('active');
-                if (mobileSearchBox.classList.contains('active')) {
-                    mobileSearchInput.focus();
-                    loadSearchData();
-                }
-            });
-        }
-
-        // Close search boxes when clicking outside
-        document.addEventListener('click', function(e) {
-            // Close desktop search
-            if (!searchBox.contains(e.target) && e.target !== searchToggle) {
-                searchBox.classList.remove('active');
-            }
-            
-            // Close mobile search
-            if (mobileSearchBox && !mobileSearchBox.contains(e.target) && e.target !== mobileSearchToggle) {
-                mobileSearchBox.classList.remove('active');
-            }
-        });
-
-        // Load search data from search.xml
-        function loadSearchData() {
-            if (searchData.length > 0) return;
-
-            fetch('/search.xml')
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Network response was not ok');
-                    }
-                    return response.text();
-                })
-                .then(str => {
-                    // Handle potential encoding issues
-                    const decodedStr = decodeHTMLEntities(str);
-                    const parser = new DOMParser();
-                    const xml = parser.parseFromString(decodedStr, "application/xml");
-                    
-                    // Check for XML parsing errors
-                    const parseError = xml.getElementsByTagName("parsererror")[0];
-                    if (parseError) {
-                        throw new Error('XML parsing error: ' + parseError.textContent);
-                    }
-                    
-                    const items = xml.getElementsByTagName('entry');
-                    
-                    if (items.length === 0) {
-                        console.warn('No entries found in search.xml');
-                        return;
-                    }
-                    
-                    searchData = Array.from(items).map(item => {
-                        const title = item.getElementsByTagName('title')[0]?.textContent || '';
-                        const link = item.getElementsByTagName('link')[0]?.getAttribute('href') || 
-                                   item.getElementsByTagName('url')[0]?.textContent || '';
-                        const content = item.getElementsByTagName('content')[0]?.textContent || '';
-                        
-                        return {
-                            title: title,
-                            link: link,
-                            content: content
-                        };
-                    });
-                    
-                    console.log('Search data loaded successfully:', searchData.length, 'items');
-                })
-                .catch(error => {
-                    console.error('Error loading search data:', error);
-                    searchResults.innerHTML = '<div class="no-results">搜索数据加载失败</div>';
-                });
-        }
-
-        // Helper function to decode HTML entities
-        function decodeHTMLEntities(text) {
-            const textArea = document.createElement('textarea');
-            textArea.innerHTML = text;
-            return textArea.value;
-        }
-
-        // Perform desktop search
-        searchInput.addEventListener('input', function() {
-            const query = this.value.trim().toLowerCase();
-            
-            if (query.length === 0) {
-                searchResults.innerHTML = '';
-                return;
-            }
-
-            const results = searchData.filter(item => {
-                return item.title.toLowerCase().includes(query) || 
-                       item.content.toLowerCase().includes(query);
-            });
-
-            displayResults(results, query, searchResults);
-        });
-
-        // Perform mobile search
-        if (mobileSearchInput) {
-            mobileSearchInput.addEventListener('input', function() {
-                const query = this.value.trim().toLowerCase();
-                
-                if (query.length === 0) {
-                    mobileSearchResults.innerHTML = '';
-                    return;
-                }
-
-                const results = searchData.filter(item => {
-                    return item.title.toLowerCase().includes(query) || 
-                           item.content.toLowerCase().includes(query);
-                });
-
-                displayResults(results, query, mobileSearchResults);
-            });
-        }
-
-        // Display search results
-        function displayResults(results, query, resultsContainer) {
-            if (results.length === 0) {
-                resultsContainer.innerHTML = '<div class="no-results">没有找到相关文章</div>';
-                return;
-            }
-
-            const resultsHtml = results.map(item => {
-                const title = highlightText(item.title, query);
-                const excerpt = getExcerpt(item.content, query);
-                
-                return `
-                    <div class="search-result-item" onclick="window.location.href='${item.link}'">
-                        <div class="search-result-title">${title}</div>
-                        <div class="search-result-excerpt">${excerpt}</div>
-                    </div>
-                `;
-            }).join('');
-
-            resultsContainer.innerHTML = resultsHtml;
-        }
-
-        // Highlight matching text
-        function highlightText(text, query) {
-            if (!query) return text;
-            const regex = new RegExp(`(${query})`, 'gi');
-            return text.replace(regex, '<mark>$1</mark>');
-        }
-
-        // Get excerpt with highlighted query
-        function getExcerpt(content, query) {
-            const plainText = content.replace(/<[^>]*>/g, '');
-            const index = plainText.toLowerCase().indexOf(query);
-            
-            if (index === -1) {
-                return plainText.substring(0, 100) + '...';
-            }
-
-            const start = Math.max(0, index - 30);
-            const end = Math.min(plainText.length, index + query.length + 70);
-            let excerpt = plainText.substring(start, end);
-            
-            if (start > 0) excerpt = '...' + excerpt;
-            if (end < plainText.length) excerpt = excerpt + '...';
-            
-            return highlightText(excerpt, query);
-        }
-
-        // Handle Enter key to navigate to first result
-        searchInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') {
-                const firstResult = searchResults.querySelector('.search-result-item');
-                if (firstResult) {
-                    firstResult.click();
-                }
-            }
-        });
-    });
 </script>
 
-            <div class="main">
-                <div class="container">
+        <main class="main"><div class="container">
     
+    
+        <div class="post-toc">
+    <div class="tocbot-list">
+    </div>
+    <div class="tocbot-list-menu">
+        <a class="tocbot-toc-expand" onclick="expand_toc()">展开全部</a>
+        <a onclick="go_top()">回到顶部</a>
+        <a onclick="go_bottom()">跳到底部</a>
+    </div>
+</div>
+
+<script>
+    var tocbot_timer;
+    var DEPTH_MAX = 6; // 为 6 时展开所有
+    var tocbot_default_config = {
+        tocSelector: '.tocbot-list',
+        contentSelector: '.post-content',
+        headingSelector: 'h1, h2, h3, h4, h5',
+        orderedList: false,
+        scrollSmooth: true,
+        onClick: extend_click,
+    };
+
+    function extend_click() {
+        clearTimeout(tocbot_timer);
+        tocbot_timer = setTimeout(function() {
+            tocbot.refresh(obj_merge(tocbot_default_config, {
+                hasInnerContainers: true
+            }));
+        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
+    }
+
+    document.ready(function() {
+        tocbot.init(obj_merge(tocbot_default_config, {
+            collapseDepth: 1
+        }));
+    });
+
+    function expand_toc() {
+        var b = document.querySelector('.tocbot-toc-expand');
+        var expanded = b.getAttribute('data-expanded');
+        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
+        tocbot.refresh(obj_merge(tocbot_default_config, {
+            collapseDepth: expanded ? 1 : DEPTH_MAX
+        }));
+        b.innerText = expanded ? '展开全部' : '折叠目录';
+    }
+
+    function go_top() {
+        window.scrollTo(0, 0);
+    }
+
+    function go_bottom() {
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function obj_merge(target, source) {
+        for (var item in source) {
+            if (source.hasOwnProperty(item)) {
+                target[item] = source[item];
+            }
+        }
+        return target;
+    }
+</script>
+
     
 
     
     <article class="post-wrap">
         <header class="post-header">
-            <h1 class="post-title">关于Visual Studio</h1>
+            <h1 class="post-title">用 Visual Studio 刷题时遇到的两个 C++ 问题</h1>
             
                 <div class="post-meta">
                     
-                        作者: <a itemprop="author" rel="author" href="/">Rorschach</a>
-                    
-    
-                    
-                        <span class="post-time">
-                        日期: <a href="#">2023年10月13日&nbsp;&nbsp;18:38:34</a>
-                        </span>
+                        <a rel="author" href="/about/">Rorschach</a>
                     
                     
-                        <span class="post-category">
-                    分类:
-                            
-                                <a href="/categories/%E5%B0%8F%E8%AE%B0/">小记</a>
-                            
-                        </span>
+                        <time datetime="2023-10-13">发布于 2023-10-13</time>
+                        
+                            <time datetime="2026-12-16">更新于 2026-12-16</time>
+                        
+                    
+                    
+                        <a href="/categories/%E5%BC%80%E5%8F%91%E7%AC%94%E8%AE%B0/">开发笔记</a>
                     
                 </div>
             
         </header>
-    
+        
+            <details class="article-index">
+                <summary>文章目录</summary>
+                <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%BE%E4%B8%8D%E5%88%B0-bits-stdc-h"><span class="toc-text">找不到 bits&#x2F;stdc++.h</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#scanf-%E8%A7%A6%E5%8F%91-C4996"><span class="toc-text">scanf 触发 C4996</span></a></li></ol>
+            </details>
+        
         <div class="post-content">
-            <p>最近在使用 Visual Studio 进行 c++ 程序的书写时发现了有部分细节需要手动进行改变，能够提高做题或者从其他地方复制代码进行运行的效率，在这里做部分总结</p>
-<p>1.Visual Studio 没有自带万能头(bits/stdc++.h),需要自己配置</p>
-<ul>
-<li>首先需要找到头文件所在文件夹，这里可以随便先创建一个项目，以 iostream 为例：</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/ccd82972-ac0d-47cc-bf06-c698098fdfdb.png"></p>
-<ul>
-<li>然后按住 CTRL 鼠标左键点击 iostream ,进入后左键点击 iostream 选择打开所在的文件夹:</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/58cdda09-ac0b-4a69-8f0f-a313a700f4f3.png"></p>
-<ul>
-<li>这时就进入了 Visual Studio 存放头文件的目录下，在此目录下新建一个名为 bits 的文件夹，在文件夹中新建一个头文件名为 stdc++.h，文件内容如下：</li>
-</ul>
-<figure class="highlight c++"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// C++ includes used for precompiling -*- C++ -*-</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// Copyright (C) 2003-2017 Free Software Foundation, Inc.</span></span><br><span class="line"><span class="comment">//</span></span><br><span class="line"><span class="comment">// This file is part of the GNU ISO C++ Library.  This library is free</span></span><br><span class="line"><span class="comment">// software; you can redistribute it and/or modify it under the</span></span><br><span class="line"><span class="comment">// terms of the GNU General Public License as published by the</span></span><br><span class="line"><span class="comment">// Free Software Foundation; either version 3, or (at your option)</span></span><br><span class="line"><span class="comment">// any later version.</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// This library is distributed in the hope that it will be useful,</span></span><br><span class="line"><span class="comment">// but WITHOUT ANY WARRANTY; without even the implied warranty of</span></span><br><span class="line"><span class="comment">// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span></span><br><span class="line"><span class="comment">// GNU General Public License for more details.</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// Under Section 7 of GPL version 3, you are granted additional</span></span><br><span class="line"><span class="comment">// permissions described in the GCC Runtime Library Exception, version</span></span><br><span class="line"><span class="comment">// 3.1, as published by the Free Software Foundation.</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// You should have received a copy of the GNU General Public License and</span></span><br><span class="line"><span class="comment">// a copy of the GCC Runtime Library Exception along with this program;</span></span><br><span class="line"><span class="comment">// see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see</span></span><br><span class="line"><span class="comment">// &lt;http://www.gnu.org/licenses/&gt;.</span></span><br><span class="line"></span><br><span class="line"><span class="comment">/** @file stdc++.h</span></span><br><span class="line"><span class="comment"> *  This is an implementation file for a precompiled header.</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"></span><br><span class="line"> <span class="comment">// 17.4.1.2 Headers</span></span><br><span class="line"></span><br><span class="line"> <span class="comment">// C</span></span><br><span class="line"><span class="meta">#<span class="keyword">ifndef</span> _GLIBCXX_NO_ASSERT</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cassert&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cctype&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cerrno&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cfloat&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;ciso646&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;climits&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;clocale&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cmath&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;csetjmp&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;csignal&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstdarg&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstddef&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstdio&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstdlib&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstring&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;ctime&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">if</span> __cplusplus &gt;= 201103L</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;ccomplex&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cfenv&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cinttypes&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstdalign&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstdbool&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstdint&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;ctgmath&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cwchar&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cwctype&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">// C++</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;algorithm&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;bitset&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;complex&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;deque&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;exception&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;fstream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;functional&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iomanip&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;ios&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iosfwd&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;istream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iterator&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;limits&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;list&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;locale&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;map&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;memory&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;new&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;numeric&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;ostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;queue&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;set&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;sstream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stack&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdexcept&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;streambuf&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;typeinfo&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;utility&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;valarray&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">if</span> __cplusplus &gt;= 201103L</span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;array&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;atomic&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;chrono&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;condition_variable&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;forward_list&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;future&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;initializer_list&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;mutex&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;random&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;ratio&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;regex&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;scoped_allocator&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;system_error&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;thread&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;tuple&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;typeindex&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;type_traits&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;unordered_map&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;unordered_set&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
+            <p>刷题时，把一段能在在线评测里通过的代码复制到 Visual Studio，常常还没运行就卡在第一行。先看报错出在哪里，再决定改头文件还是改输入方式。</p>
+<h2 id="找不到-bits-stdc-h"><a href="#找不到-bits-stdc-h" class="headerlink" title="找不到 bits/stdc++.h"></a>找不到 bits/stdc++.h</h2><p><code>bits/stdc++.h</code> 是 GNU libstdc++ 提供的实现文件。Visual Studio 默认使用的 MSVC 工具链通常没有这个文件。即便两边都选了 C++17，标准库的实现仍然可能不同。</p>
+<p>以前我会去找 Visual Studio 的安装目录，手动补一份头文件。现在写一道题，只要看代码里用到了哪些名字就行。</p>
+<table>
+<thead>
+<tr>
+<th>代码里用到的名字</th>
+<th>应包含的标准头文件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>std::cin</code>、<code>std::cout</code></td>
+<td><code>&lt;iostream&gt;</code></td>
+</tr>
+<tr>
+<td><code>std::vector</code></td>
+<td><code>&lt;vector&gt;</code></td>
+</tr>
+<tr>
+<td><code>std::sort</code>、<code>std::max</code></td>
+<td><code>&lt;algorithm&gt;</code></td>
+</tr>
+<tr>
+<td><code>std::string</code>、<code>std::getline</code></td>
+<td><code>&lt;string&gt;</code></td>
+</tr>
+<tr>
+<td><code>std::priority_queue</code></td>
+<td><code>&lt;queue&gt;</code></td>
+</tr>
+</tbody></table>
+<p>比如，读入三个整数并按升序输出，只需要前三行对应的头文件。</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;algorithm&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>{</span><br><span class="line">    <span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">a</span><span class="params">(<span class="number">3</span>)</span></span>;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span>&amp; x : a) {</span><br><span class="line">        <span class="keyword">if</span> (!(std::cin &gt;&gt; x)) <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    }</span><br><span class="line">    std::<span class="built_in">sort</span>(a.<span class="built_in">begin</span>(), a.<span class="built_in">end</span>());</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> x : a) std::cout &lt;&lt; x &lt;&lt; <span class="string">' '</span>;</span><br><span class="line">    std::cout &lt;&lt; <span class="string">'\n'</span>;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
 
-<p>保存并退出，现在就可以正常使用万能头了</p>
-<p>2.Visual Studio 认为 scanf 函数不安全，必须使用 scanf_s 替换，否则报错</p>
+<p>输入 <code>7 2 5</code>，应当看到 <code>2 5 7</code>。如果连 <code>&lt;iostream&gt;</code> 都找不到，再检查安装器里的“使用 C++ 的桌面开发”工作负载和项目选用的平台工具集。</p>
+<h2 id="scanf-触发-C4996"><a href="#scanf-触发-C4996" class="headerlink" title="scanf 触发 C4996"></a>scanf 触发 C4996</h2><p>C4996 是 MSVC 的弃用警告。开启“将警告视为错误”时，它会阻止编译。先看提示里点名的是哪个函数，其他 API 也可能触发相同编号。</p>
 <ul>
-<li><p>找到 Visual Studio 安装目录，打开名为 VC 的文件夹，点击 VCProjectItems 进入后可以找到一份名为 newc++file.cpp 的文件：</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/47bc0708-676f-4199-8459-160a8baf5bcc.png"></p>
-<p>所有新建的.c / .cpp文件都会拷贝到newc++file.cpp这个文件中，接下来在里面加入一段宏定义:</p>
-<figure class="highlight c++"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">#define_CRT_SECURE_NO_WARNINGS <span class="number">1</span></span><br></pre></td></tr></tbody></table></figure>
-
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/fc28abd3-f467-4b93-9e4c-00874bf9903c.png"></p>
-</li>
+<li><strong>写 C++ 练习</strong>时，用上面示例的 <code>std::cin</code>，读取失败时检查流状态。</li>
+<li><strong>按课程要求写标准 C</strong> 时，检查转换结果。用 <code>%s</code> 读字符串还要限定宽度，给结尾的空字符留出空间。</li>
+<li><strong>维护 MSVC 专用项目</strong>时，可以考虑 <code>scanf_s</code>。它读取字符串等类型时需要额外的缓冲区大小参数，直接批量替换函数名可能引入新问题。</li>
 </ul>
-<p> 保存并退出，现在使用 scanf 就不会报错了</p>
+<figure class="highlight c"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(<span class="type">void</span>)</span> {</span><br><span class="line">    <span class="type">char</span> name[<span class="number">32</span>];</span><br><span class="line">    <span class="keyword">if</span> (<span class="built_in">scanf</span>(<span class="string">"%31s"</span>, name) != <span class="number">1</span>) <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    <span class="built_in">puts</span>(name);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p>这段代码只读取一个无空格的单词，过长的部分会留在输入流里。若项目确实需要保留标准 C 接口，可以在当前项目的 <strong>属性 → C/C++ → 预处理器 → 预处理器定义</strong> 中加入 <code>_CRT_SECURE_NO_WARNINGS</code>。它只影响对应警告，无法替你检查缓冲区。无需改动全局的新建文件模板。</p>
+<p>参考 <a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/cpp/error-messages/compiler-warnings/compiler-warning-level-3-c4996">微软的 C4996 说明</a> 和 <a target="_blank" rel="noopener" href="https://github.com/gcc-mirror/gcc/blob/master/libstdc%2B%2B-v3/include/precompiled/stdc%2B%2B.h">GCC 的 stdc++.h 源文件</a>。</p>
 
         </div>
-        
-            <section class="post-copyright">
-                
-                    <p class="copyright-item">
-                        <span>作者:</span>
-                        <span>Rorschach</span>
-                    </p>
-                
-                
-                
-                
-    
-            </section>
         
         <section class="post-tags">
             <div>
@@ -431,23 +288,23 @@
                 <span class="tag">
                     
                     
-                        <a href="/tags/c-c/"># c/c++</a>
+                        <a href="/tags/cpp/"># C++</a>
                     
                         
                 </span>
             </div>
             <div>
-                <a href="javascript:window.history.back();">返回</a>
+                <a href="/archives/">全部文章</a>
                 <span>· </span>
                 <a href="/">首页</a>
             </div>
         </section>
         <section class="post-nav">
             
-                <a class="prev" rel="prev" href="/2023/11/02/commons-io%E6%96%B9%E6%B3%95%E6%80%BB%E7%BB%93/">commons-io方法总结</a>
+                <a class="prev" rel="prev" href="/2023/11/02/commons-io%E6%96%B9%E6%B3%95%E6%80%BB%E7%BB%93/">Apache Commons IO 文件与流操作速查</a>
             
             
-            <a class="next" rel="next" href="/2023/09/30/%E4%B8%80%E4%BA%9B%E6%9C%89%E8%B6%A3%E7%9A%84%E7%BD%91%E7%AB%99/">一些有趣的网站</a>
+            <a class="next" rel="next" href="/2023/09/30/%E4%B8%80%E4%BA%9B%E6%9C%89%E8%B6%A3%E7%9A%84%E7%BD%91%E7%AB%99/">网上闲逛指南｜会发光的画布和一万米的深海</a>
             
         </section>
 
@@ -457,32 +314,11 @@
 
 
 </div>
-_
 
-    <div id="gitalk-container"></div>
-    <link rel="stylesheet" href="//unpkg.com/gitalk/dist/gitalk.css">
-<script src="//unpkg.com/gitalk/dist/gitalk.min.js"></script>
-<script src="//cdn.bootcss.com/blueimp-md5/2.10.0/js/md5.js"></script>
-<div id="gitalk-container"></div>
-<script type="text/javascript">
-      var gitalk = new Gitalk({
-        clientID: '0ad73a00ab86ccc5faef',
-        clientSecret: 'be1d314bda9d1fb1c6603dbfa58ec2215f865a54',
-        repo: 'Medicore01.github.io',
-        owner: 'Medicore01',
-        admin: 'Medicore01',
-        id: md5(location.pathname),      
-        labels: 'Gitalk'.split(',').filter(l => l),
-        perPage: 10,
-        pagerDirection: 'last',
-        createIssueManually: true,
-        distractionFreeMode: false
-      })
-      gitalk.render('gitalk-container')
-</script>
 
-            </div>
-            <footer id="footer" class="footer">
+
+</main>
+        <footer id="footer" class="footer">
     <div class="copyright">
         <span>© Rorschach  
             <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
@@ -505,221 +341,4 @@ _
 
     </div>
 </body>
-
-<script>
-
-!
-
-function() {
-
-function n(n, e, t) {
-
-return n.getAttribute(e) || t
-
-}
-
-function e(n) {
-
-return document.getElementsByTagName(n)
-
-}
-
-function t() {var t = e("script"),
-
-o = t.length,
-
-i = t[o - 1];
-
-return {
-
-l: o,
-
-z: n(i, "zIndex", -1), //置于主页面背后
-
-o: n(i, "opacity", .5), //线条透明度
-
-c: n(i, "color", "0,0,0"), //线条颜色
-
-n: n(i, "count", 100) //线条数量
-
-}
-
-}
-
-function o() {
-
-a = m.width = window.innerWidth ||
-
-document.documentElement.clientWidth || document.body.clientWidth,
-
-c = m.height = window.innerHeight ||
-
-document.documentElement.clientHeight || document.body.clientHeight
-
-}
-
-function i() {
-
-r.clearRect(0, 0, a, c);
-
-var n, e, t, o, m, l;
-
-s.forEach(function(i, x) {
-
-for (i.x += i.xa, i.y += i.ya, i.xa *= i.x > a || i.x < 0 ? -1 :
-
-1, i.ya *= i.y > c || i.y < 0 ? -1 : 1, r.fillRect(i.x - .5, i.y - .5, 1,
-
-1), e = x + 1; e < u.length; e++) n = u[e],
-
-null !== n.x && null !== n.y && (o = i.x - n.x, m = i.y - n.y, l
-
-= o * o + m * m, l < n.max && (n === y && l >= n.max / 2 && (i.x -= .03 * o,
-
-i.y -= .03 * m), t = (n.max - l) / n.max, r.beginPath(), r.lineWidth = t /
-
-2, r.strokeStyle = "rgba(" + d.c + "," + (t + .2) + ")", r.moveTo(i.x, i.y),
-
-r.lineTo(n.x, n.y), r.stroke()))
-
-}),
-
-x(i)
-
-}
-
-var a, c, u, m = document.createElement("canvas"),
-
-d = t(),
-
-l = "c_n" + d.l,
-
-r = m.getContext("2d"),
-
-x = window.requestAnimationFrame || window.webkitRequestAnimationFrame
-
-|| window.mozRequestAnimationFrame || window.oRequestAnimationFrame ||
-
-window.msRequestAnimationFrame ||
-
-function(n) {
-
-window.setTimeout(n, 1e3 / 45)
-
-},
-
-w = Math.random,
-
-y = {
-
-x: null,
-
-y: null,
-
-max: 2e4
-
-};
-
-m.id = l,
-
-m.style.cssText = "position:fixed;top:0;left:0;z-index:" + d.z +
-
-";opacity:" + d.o,
-
-e("body")[0].appendChild(m),
-
-o(),
-
-window.onresize = o,
-
-window.onmousemove = function(n) {
-
-n = n || window.event,
-
-y.x = n.clientX,
-
-y.y = n.clientY},
-
-window.onmouseout = function() {
-
-y.x = null,
-
-y.y = null
-
-};
-
-for (var s = [], f = 0; d.n > f; f++) {
-
-var h = w() * a,
-
-g = w() * c,
-
-v = 2 * w() - 1,
-
-p = 2 * w() - 1;
-
-s.push({
-
-x: h,
-
-y: g,
-
-xa: v,
-
-ya: p,
-
-max: 6e3
-
-})
-
-}
-
-u = s.concat([y]),
-
-setTimeout(function() {
-
-i()
-
-},
-
-100)
-
-} ();
-
-</script>
-<script src="https://cdn.bootcss.com/jquery/3.2.1/jquery.js"></script>
-    <script> function snow() { 
-        //1、定义一片雪花模板 
-        var flake = $("<div>").css({ "position": "absolute", "z-index":"-1", "color": "#00F" }).html("🍁"); 
-        //获取页面的宽度，利用这个数来算出，雪花开始时left的值 
-        var documentWidth = $(document).width(); 
-        //获取页面的高度 相当于雪花下落结束时Y轴的位置 
-        var documentHieght = $(document).height(); 
-        //定义生成一片雪花的毫秒数 
-        var millisec = 500; 
-        //2、设置第一个定时器，周期性定时器，每隔一段时间（millisec）生成一片雪花； 
-        setInterval(function() { 
-            //随机生成雪花下落 开始 时left的值，相当于开始时X轴的位置 
-            var startLeft = Math.random() * documentWidth; 
-            //随机生成雪花下落 结束 时left的值，相当于结束时X轴的位置 
-            var endLeft = Math.random() * documentWidth; 
-            //随机生成雪花大小 
-            var flakeSize = 20 + 20 * Math.random(); 
-            //随机生成雪花下落持续时间 
-            var durationTime = 7000 + 7000 * Math.random(); 
-            //随机生成雪花下落 开始 时的透明度 
-            var startOpacity = 0.7 + 0.3 * Math.random(); 
-            //随机生成雪花下落 结束 时的透明度 
-            var endOpacity = 0.2 + 0.2 * Math.random(); 
-            //3、克隆一个雪花模板,定义雪花的初始样式，拼接到页面中 
-            flake.clone().appendTo($("body")).css({ "left": startLeft, "opacity": startOpacity, "font-size": flakeSize, "top": "-25px", }).animate({ 
-                //执行动画 
-                "left": endLeft, "opacity": endOpacity, "top": documentHieght }, durationTime, function() { 
-                    //4、当雪花落下后，删除雪花。 
-                    $(this).remove(); 
-            });
-        }, millisec); 
-    }; 
-    snow(); 
-</script>
 </html>

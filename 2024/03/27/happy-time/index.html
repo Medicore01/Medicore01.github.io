@@ -3,16 +3,18 @@
 <head>
     <meta charset="UTF-8">
 <meta name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+      content="width=device-width, initial-scale=1.0">
 <meta http-equiv="X-UA-Compatible" content="ie=edge">
 
     <meta name="author" content="Rorschach">
 
 
 
+    <meta name="description" content="从雨夜的小路到成都自然博物馆，记下两个人一起走过的地方和吃过的小店。">
 
 
-<title>happy-time | Rorschach&#39;s Blog</title>
+
+<title>和小宝在成都的日子 | Rorschach&#39;s Blog</title>
 
 
 
@@ -25,12 +27,16 @@
     
     <link rel="stylesheet" href="/css/style.css">
     
+    <link rel="stylesheet" href="/css/reading.css">
+    
 
 
 
     <!-- scripts list from _config.yml -->
     
     <script src="/js/script.js"></script>
+    
+    <script src="/js/search.js"></script>
     
     <script src="/js/tocbot.min.js"></script>
     
@@ -46,28 +52,12 @@
 <meta name="generator" content="Hexo 6.3.0">
 <style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
 </head>
-
 <body>
-
-
     <script>
-        // this function is used to check current theme before page loaded.
-        (() => {
-            const currentTheme = window.localStorage && window.localStorage.getItem('theme') || '';
-            const isDark = currentTheme === 'dark';
-            const pagebody = document.getElementsByTagName('body')[0]
-            if (isDark) {
-                pagebody.classList.add('dark-theme');
-                // mobile
-                document.getElementById("mobile-toggle-theme").innerText = "· Dark"
-            } else {
-                pagebody.classList.remove('dark-theme');
-                // mobile
-                document.getElementById("mobile-toggle-theme").innerText = "· Light"
-            }
-        })();
+        try {
+            document.body.classList.toggle('dark-theme', localStorage.getItem('theme') === 'dark');
+        } catch {}
     </script>
-    
     <div class="wrapper">
         <header>
     <nav class="navbar">
@@ -83,17 +73,17 @@
                 
                     <a class="menu-item" href="/about">🦀关于</a>
                 
-                
+
                 <!-- Search Box -->
                 <div class="search-container">
-                    <div class="search-icon" id="search-toggle">🔍</div>
+                    <button type="button" aria-label="搜索文章" class="search-icon" id="search-toggle">🔍</button>
                     <div class="search-box" id="search-box">
-                        <input type="text" id="search-input" placeholder="搜索文章...">
+                        <input type="text" id="search-input" aria-label="搜索文章" placeholder="搜索标题、标签或正文">
                         <div id="search-results"></div>
                     </div>
                 </div>
-                
-                <input id="switch_default" type="checkbox" class="switch_default">
+
+                <input id="switch_default" aria-label="深色模式" type="checkbox" class="switch_default">
                 <label for="switch_default" class="toggleBtn"></label>
             </div>
         </div>
@@ -104,9 +94,9 @@
         <div class="container">
             <div class="navbar-header">
                 <div>
-                    <a href="/">Rorschach&#39;s Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                    <a href="/">Rorschach&#39;s Blog</a><button type="button" id="mobile-toggle-theme">· 浅色</button>
                 </div>
-                <div class="menu-toggle" onclick="mobileBtn()">&#9776; Menu</div>
+                <div class="menu-toggle" onclick="mobileBtn()">&#9776; 菜单</div>
             </div>
             <div class="menu" id="mobile-menu">
                 
@@ -118,12 +108,12 @@
                 
                     <a class="menu-item" href="/about">🦀关于</a>
                 
-                
+
                 <!-- Mobile Search Box -->
                 <div class="search-container mobile-search">
-                    <div class="search-icon" id="mobile-search-toggle">🔍 搜索</div>
+                    <button type="button" aria-label="搜索文章" class="search-icon" id="mobile-search-toggle">🔍 搜索</button>
                     <div class="search-box mobile-search-box" id="mobile-search-box">
-                        <input type="text" id="mobile-search-input" placeholder="搜索文章...">
+                        <input type="text" id="mobile-search-input" aria-label="搜索文章" placeholder="搜索标题、标签或正文">
                         <div id="mobile-search-results"></div>
                     </div>
                 </div>
@@ -144,680 +134,325 @@
             mobileMenu.classList.add("active")
         }
     }
-
-    // Search functionality
-    document.addEventListener('DOMContentLoaded', function() {
-        const searchToggle = document.getElementById('search-toggle');
-        const searchBox = document.getElementById('search-box');
-        const searchInput = document.getElementById('search-input');
-        const searchResults = document.getElementById('search-results');
-        
-        // Mobile search elements
-        const mobileSearchToggle = document.getElementById('mobile-search-toggle');
-        const mobileSearchBox = document.getElementById('mobile-search-box');
-        const mobileSearchInput = document.getElementById('mobile-search-input');
-        const mobileSearchResults = document.getElementById('mobile-search-results');
-        
-        let searchData = [];
-
-        // Toggle desktop search box
-        searchToggle.addEventListener('click', function(e) {
-            e.stopPropagation();
-            searchBox.classList.toggle('active');
-            if (searchBox.classList.contains('active')) {
-                searchInput.focus();
-                loadSearchData();
-            }
-        });
-
-        // Toggle mobile search box
-        if (mobileSearchToggle) {
-            mobileSearchToggle.addEventListener('click', function(e) {
-                e.stopPropagation();
-                mobileSearchBox.classList.toggle('active');
-                if (mobileSearchBox.classList.contains('active')) {
-                    mobileSearchInput.focus();
-                    loadSearchData();
-                }
-            });
-        }
-
-        // Close search boxes when clicking outside
-        document.addEventListener('click', function(e) {
-            // Close desktop search
-            if (!searchBox.contains(e.target) && e.target !== searchToggle) {
-                searchBox.classList.remove('active');
-            }
-            
-            // Close mobile search
-            if (mobileSearchBox && !mobileSearchBox.contains(e.target) && e.target !== mobileSearchToggle) {
-                mobileSearchBox.classList.remove('active');
-            }
-        });
-
-        // Load search data from search.xml
-        function loadSearchData() {
-            if (searchData.length > 0) return;
-
-            fetch('/search.xml')
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Network response was not ok');
-                    }
-                    return response.text();
-                })
-                .then(str => {
-                    // Handle potential encoding issues
-                    const decodedStr = decodeHTMLEntities(str);
-                    const parser = new DOMParser();
-                    const xml = parser.parseFromString(decodedStr, "application/xml");
-                    
-                    // Check for XML parsing errors
-                    const parseError = xml.getElementsByTagName("parsererror")[0];
-                    if (parseError) {
-                        throw new Error('XML parsing error: ' + parseError.textContent);
-                    }
-                    
-                    const items = xml.getElementsByTagName('entry');
-                    
-                    if (items.length === 0) {
-                        console.warn('No entries found in search.xml');
-                        return;
-                    }
-                    
-                    searchData = Array.from(items).map(item => {
-                        const title = item.getElementsByTagName('title')[0]?.textContent || '';
-                        const link = item.getElementsByTagName('link')[0]?.getAttribute('href') || 
-                                   item.getElementsByTagName('url')[0]?.textContent || '';
-                        const content = item.getElementsByTagName('content')[0]?.textContent || '';
-                        
-                        return {
-                            title: title,
-                            link: link,
-                            content: content
-                        };
-                    });
-                    
-                    console.log('Search data loaded successfully:', searchData.length, 'items');
-                })
-                .catch(error => {
-                    console.error('Error loading search data:', error);
-                    searchResults.innerHTML = '<div class="no-results">搜索数据加载失败</div>';
-                });
-        }
-
-        // Helper function to decode HTML entities
-        function decodeHTMLEntities(text) {
-            const textArea = document.createElement('textarea');
-            textArea.innerHTML = text;
-            return textArea.value;
-        }
-
-        // Perform desktop search
-        searchInput.addEventListener('input', function() {
-            const query = this.value.trim().toLowerCase();
-            
-            if (query.length === 0) {
-                searchResults.innerHTML = '';
-                return;
-            }
-
-            const results = searchData.filter(item => {
-                return item.title.toLowerCase().includes(query) || 
-                       item.content.toLowerCase().includes(query);
-            });
-
-            displayResults(results, query, searchResults);
-        });
-
-        // Perform mobile search
-        if (mobileSearchInput) {
-            mobileSearchInput.addEventListener('input', function() {
-                const query = this.value.trim().toLowerCase();
-                
-                if (query.length === 0) {
-                    mobileSearchResults.innerHTML = '';
-                    return;
-                }
-
-                const results = searchData.filter(item => {
-                    return item.title.toLowerCase().includes(query) || 
-                           item.content.toLowerCase().includes(query);
-                });
-
-                displayResults(results, query, mobileSearchResults);
-            });
-        }
-
-        // Display search results
-        function displayResults(results, query, resultsContainer) {
-            if (results.length === 0) {
-                resultsContainer.innerHTML = '<div class="no-results">没有找到相关文章</div>';
-                return;
-            }
-
-            const resultsHtml = results.map(item => {
-                const title = highlightText(item.title, query);
-                const excerpt = getExcerpt(item.content, query);
-                
-                return `
-                    <div class="search-result-item" onclick="window.location.href='${item.link}'">
-                        <div class="search-result-title">${title}</div>
-                        <div class="search-result-excerpt">${excerpt}</div>
-                    </div>
-                `;
-            }).join('');
-
-            resultsContainer.innerHTML = resultsHtml;
-        }
-
-        // Highlight matching text
-        function highlightText(text, query) {
-            if (!query) return text;
-            const regex = new RegExp(`(${query})`, 'gi');
-            return text.replace(regex, '<mark>$1</mark>');
-        }
-
-        // Get excerpt with highlighted query
-        function getExcerpt(content, query) {
-            const plainText = content.replace(/<[^>]*>/g, '');
-            const index = plainText.toLowerCase().indexOf(query);
-            
-            if (index === -1) {
-                return plainText.substring(0, 100) + '...';
-            }
-
-            const start = Math.max(0, index - 30);
-            const end = Math.min(plainText.length, index + query.length + 70);
-            let excerpt = plainText.substring(start, end);
-            
-            if (start > 0) excerpt = '...' + excerpt;
-            if (end < plainText.length) excerpt = excerpt + '...';
-            
-            return highlightText(excerpt, query);
-        }
-
-        // Handle Enter key to navigate to first result
-        searchInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') {
-                const firstResult = searchResults.querySelector('.search-result-item');
-                if (firstResult) {
-                    firstResult.click();
-                }
-            }
-        });
-    });
 </script>
 
-            <div class="main">
-                <div class="container">
+        <main class="main"><div class="container">
     
+    
+        <div class="post-toc">
+    <div class="tocbot-list">
+    </div>
+    <div class="tocbot-list-menu">
+        <a class="tocbot-toc-expand" onclick="expand_toc()">展开全部</a>
+        <a onclick="go_top()">回到顶部</a>
+        <a onclick="go_bottom()">跳到底部</a>
+    </div>
+</div>
+
+<script>
+    var tocbot_timer;
+    var DEPTH_MAX = 6; // 为 6 时展开所有
+    var tocbot_default_config = {
+        tocSelector: '.tocbot-list',
+        contentSelector: '.post-content',
+        headingSelector: 'h1, h2, h3, h4, h5',
+        orderedList: false,
+        scrollSmooth: true,
+        onClick: extend_click,
+    };
+
+    function extend_click() {
+        clearTimeout(tocbot_timer);
+        tocbot_timer = setTimeout(function() {
+            tocbot.refresh(obj_merge(tocbot_default_config, {
+                hasInnerContainers: true
+            }));
+        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
+    }
+
+    document.ready(function() {
+        tocbot.init(obj_merge(tocbot_default_config, {
+            collapseDepth: 1
+        }));
+    });
+
+    function expand_toc() {
+        var b = document.querySelector('.tocbot-toc-expand');
+        var expanded = b.getAttribute('data-expanded');
+        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
+        tocbot.refresh(obj_merge(tocbot_default_config, {
+            collapseDepth: expanded ? 1 : DEPTH_MAX
+        }));
+        b.innerText = expanded ? '展开全部' : '折叠目录';
+    }
+
+    function go_top() {
+        window.scrollTo(0, 0);
+    }
+
+    function go_bottom() {
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function obj_merge(target, source) {
+        for (var item in source) {
+            if (source.hasOwnProperty(item)) {
+                target[item] = source[item];
+            }
+        }
+        return target;
+    }
+</script>
+
     
 
     
     <article class="post-wrap">
         <header class="post-header">
-            <h1 class="post-title">happy-time</h1>
+            <h1 class="post-title">和小宝在成都的日子</h1>
             
                 <div class="post-meta">
                     
-                        作者: <a itemprop="author" rel="author" href="/">Rorschach</a>
-                    
-    
-                    
-                        <span class="post-time">
-                        日期: <a href="#">2024年03月27日&nbsp;&nbsp;17:31:34</a>
-                        </span>
+                        <a rel="author" href="/about/">Rorschach</a>
                     
                     
-                        <span class="post-category">
-                    分类:
-                            
-                                <a href="/categories/%E6%97%A5%E5%B8%B8/">日常</a>
-                            
-                        </span>
+                        <time datetime="2024-03-27">发布于 2024-03-27</time>
+                        
+                            <time datetime="2026-12-16">更新于 2026-12-16</time>
+                        
+                    
+                    
+                        <a href="/categories/%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95/">生活记录</a>
                     
                 </div>
             
         </header>
-    
+        
+            <details class="article-index">
+                <summary>文章目录</summary>
+                <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%9B%A8%E5%A4%9C%E5%92%8C%E5%9B%9E%E5%AE%B6%E7%9A%84%E8%B7%AF"><span class="toc-text">雨夜和回家的路</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%88%90%E9%83%BD%E5%8D%9A%E7%89%A9%E9%A6%86"><span class="toc-text">成都博物馆</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%9D%E7%A7%8B%E7%9A%84%E6%88%90%E9%83%BD%E6%A4%8D%E7%89%A9%E5%9B%AD"><span class="toc-text">初秋的成都植物园</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A1%94%E5%AD%90%E5%B1%B1%E5%85%AC%E5%9B%AD"><span class="toc-text">塔子山公园</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AD%A6%E4%BE%AF%E7%A5%A0%E5%92%8C%E9%94%A6%E9%87%8C"><span class="toc-text">武侯祠和锦里</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%A6%E5%B0%8F%E5%AE%9D%E9%80%9B%E6%A0%A1%E5%9B%AD"><span class="toc-text">带小宝逛校园</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%B0%E9%93%81%E7%AB%99%E5%A4%96%E7%9A%84%E9%BA%A6%E5%BD%93%E5%8A%B3"><span class="toc-text">地铁站外的麦当劳</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%99%BD%E5%AE%B6%E8%82%A5%E8%82%A0%E7%B2%89%E5%92%8C%E7%89%9B%E8%82%89%E9%94%85%E7%9B%94"><span class="toc-text">白家肥肠粉和牛肉锅盔</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%A9%E5%BA%9C%E5%B9%BF%E5%9C%BA%E7%9A%84%E7%83%A4%E8%82%89"><span class="toc-text">天府广场的烤肉</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AC%A1%E5%90%83%E5%87%89%E7%B3%95"><span class="toc-text">第一次吃凉糕</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E8%B5%B7%E5%8E%BB%E5%90%83%E6%8B%89%E9%9D%A2"><span class="toc-text">一起去吃拉面</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Hello-Kitty-%E5%B0%8F%E8%9B%8B%E7%B3%95"><span class="toc-text">Hello Kitty 小蛋糕</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%95%86%E5%9C%BA%E9%87%8C%E7%9A%84%E5%B0%8F%E5%85%AB"><span class="toc-text">商场里的小八</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B2%A1%E5%90%83%E6%88%90%E7%9A%84%E8%87%AA%E5%8A%A9%E9%A4%90"><span class="toc-text">没吃成的自助餐</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%8D%E9%80%9B%E6%A0%A1%E5%9B%AD"><span class="toc-text">再逛校园</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E8%B5%B7%E5%90%83%E9%85%B8%E8%A7%92"><span class="toc-text">一起吃酸角</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%88%E8%A7%81%E6%A4%8D%E7%89%A9%E5%9B%AD"><span class="toc-text">又见植物园</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%88%90%E9%83%BD%E8%87%AA%E7%84%B6%E5%8D%9A%E7%89%A9%E9%A6%86"><span class="toc-text">成都自然博物馆</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%91%A8%E6%9C%AB%E5%8F%88%E5%9B%9E%E5%88%B0%E5%AD%A6%E6%A0%A1"><span class="toc-text">周末又回到学校</span></a></li></ol>
+            </details>
+        
         <div class="post-content">
-            <iframe frameborder="no" border="0" marginwidth="0" marginheight="0" width="320" height="86" src="//music.163.com/outchain/player?type=2&amp;id=2087852441&amp;auto=1&amp;height=66"></iframe>
+            <iframe title="网易云音乐 · 点击播放" loading="lazy" width="330" height="86" src="https://music.163.com/outchain/player?type=2&amp;id=2087852441&amp;auto=0&amp;height=66"></iframe>
 
-<center>（一）</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;记录一些和小宝一起散步的时光</p>
-<ul>
-<li>雨夜</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/b1e47038-af00-4f21-8b9c-917e7544bb2c.jpg"></p>
-<ul>
-<li>桥上</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/63bd9427-74e0-4071-aeb6-0107c67bda49.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;到小区门口等小宝，一只修勾朝我做wink。</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/a00499ff-d2f7-4f96-91cf-d39e390b6af7.jpg"></p>
-<ul>
-<li>河边</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/821d6761-1f5a-4045-b81e-9057a2539727.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/1542f368-844c-45d5-b7b8-e6abe5081585.jpg"></p>
-<ul>
-<li>这是一条连接我家和小宝家的路</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/ac9776e4-38d0-4a01-a287-d6d450fc8388.jpg"></p>
-<ul>
-<li>小洋房</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/d92fea43-a576-4233-a941-d34ce4360b80.jpg"></p>
-<center> （二） </center>
-
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;这周和女朋友一起去成都博物馆逛了逛，也是观赏了一波各种文物。</p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;首先是一楼出口旁的非洲象标本，虽然我们是临走才来看的，但是它给我留下的印象却很深。它叫什么名字记不起了，是美国慈善家贝林所捐赠的。标本非常精致，大象身上的褶皱，体毛都能清楚地看见。以前只在电视里见过非洲象，这样近距离还是第一次，从照片上感受不到，到它跟前会发现它真的非常大，和一层住房的高度相当。我在脑海里想象这头庞然大物动起来的样子，竟然真给我搞紧张了，像是刻在基因里的对这样大体型生物的恐惧，牵着女朋友的手都不自觉的捏紧了但是没好意思给女朋友说是这个原因哈哈哈。</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/b834347f-c60e-4bf6-8b62-662353ad6b82.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;整个博物馆有好几层，每层的面积也很大。游客非常多，加之天气有点炎热，刚开始其实内心是有点烦躁的，不太提得起观看的兴趣，但是有女朋友一直牵着我慢慢看慢慢走，心里面烦躁的感觉渐渐消失了，她会给我指一些有趣好玩的东西，我在开心的同时注意力也投入了进去。</p>
-<ul>
-<li>神秘的三星堆面具</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/5415f94e-a894-4b0d-a144-ecd64640b2db.jpg"></p>
-<ul>
-<li>一些石像人俑</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/06d7debc-5da1-4edd-bb1e-fffae3d332f0.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/bb9d422a-5e92-484a-bdcf-aca666319b76.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/677f815e-8561-496a-9512-e164343418a5.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/3d50a1b1-c2fe-4587-a13f-449d6c0077e3.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/dfc37c84-f4fb-4c95-9f91-b38262423d63.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/2806bddd-154c-4732-98cf-5e9e46d53ec9.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/1f629603-2b7a-4d98-a6dd-bd32d8ca1e5b.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;像上面这样的人像有很多。有些嬉皮笑脸，有些紧皱眉头，姿势各异十分有意思，不知道是不是古代雕刻师的表现手法，这些各式各样的动作表情在现代人看来会感觉比较夸张或者觉得好笑。最后这个石像已经成为一个标志性的东西了，博物馆里有不少它的周边，一些地铁站也有它的标志。</p>
-<ul>
-<li>将军俑</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/6ddd6b3c-c621-4f78-94da-7a4f90943b56.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(这个将军不会是张献忠吧，感觉好像)</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/44c4c76a-51bb-49c8-a920-5cad596770ec.jpg"></p>
-<ul>
-<li>阿育王像</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/82644401-a9fd-4173-8b6f-e5ad0aea776f.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;阿育王像旁边是一些佛像观音像之类的，还有一个巨大的佛头，但是出于一种敬畏的心理我和女朋友都只是看了看没有拍照。</p>
-<ul>
-<li>针灸铜人(迷你版)</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/6e53b2db-29c3-4e94-9488-62bb7a823b45.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;想起了以前看过的一部电影，就是讲针灸铜人的由来。这个超级迷你，在我印象中针灸铜人应该差不多有半个人高。</p>
-<ul>
-<li>石兽</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/dc01e977-8ae0-45e1-b458-a349b977a961.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/fdfb3fcd-133d-4df7-928e-ede9529724c2.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/d92e9e39-0084-4718-aadf-4e352c867c04.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/1580cc7f-5078-43c1-be24-0b38f042eb60.jpg"></p>
-<ul>
-<li>玉器</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/b1edaa19-8b46-4200-910a-69b47edcabe7.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/6a8ab2d5-63a5-4631-8c53-8b311ac762ac.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/9c5a42f8-a634-4466-aed4-7302d4825ea1.jpg"></p>
-<ul>
-<li>瓷器</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/f303f46b-a856-455c-b4dc-9acae300c7c8.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/bd7d8271-0062-4b0a-b124-bd3d8c75aedd.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;（好像三星堆的那种风格）</p>
-<ul>
-<li>进馆之前女朋友发现的超大树叶</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/8398346b-86ee-46a0-8380-d47422ccf37b.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/013b611b-78b6-41f3-a722-9fd24178920b.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;由于里面比较拥挤，照片只能随手稳着拍，这些只是博物馆的冰山一角，还有许多有意思的玩意，像皮影人，古人的日常生活用品，家具等等等等，要是每件物品都细看估计一整天都看不完。我和女朋友也只是简简单单地走马观花，但是就这么一趟下来走完还是很累。我外套穿得比较厚途开始不停地冒汗，中途干脆脱掉拿着，但是我们各自手里也拿着不少东西，等逛完了手都有点麻木了，所以以后去这样的地方还是尽量轻装上阵，整体的游玩感受肯定会好不少。总的来说，有女朋友陪着一起逛这么一趟还是超级开心的。</p>
-<center>（三）</center>
-
-<p>&nbsp;&nbsp;又到周末，我和宝贝一同前往成都市植物园。这是我第一次去植物园，整体环境还是非常不错的，植物园的面积很大，游客不算特别多。我和宝贝手牵手，没有刻意去走设计好的路线，随心所欲，自由漫步。</p>
-<ul>
-<li>一处小溪</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/70a6a83f-3ef2-482c-9560-ea50f7e869bc.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;溪水非常清澈，这样的涓涓细流出现在我面前已经是很久很久以前。一片生机盎然，我和宝贝停下脚步，共同记录。</p>
-<ul>
-<li>不知名植物</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/acdcda82-79b6-4f6a-abe1-d0eb3168bdde.jpg"></p>
-<ul>
-<li>红枫</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/1963d595-a84e-455f-b0e2-62780377c68e.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/2b4db7ae-3fad-4c1f-abb0-ffd9adb16544.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/654947c2-f348-4fd5-bb5b-a0a4f6119b78.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/e4887687-e710-4e10-bdbf-595fb8ab130a.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;进入初秋，红枫的叶子还没有完全变红，但是在一片墨绿中已经十分显眼。凑近几棵茂密的红枫里，数不尽的枫叶像星星把镜头围住，我和宝贝靠在一起，欣赏这片美丽的星光。</p>
-<ul>
-<li>桫椤</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/43fdef9e-9b55-4648-9317-06fcc0306928.jpg"></p>
-<ul>
-<li>其他</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/2ef95ed7-cf74-4ae5-baad-e98ccd6bb833.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/94f7f43b-b72e-45cf-aca3-cbfbe5739a42.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;红土上既有参天的大树，也有不少幼苗。</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/e7562338-4e99-4d35-88ea-d154d5fb5cc9.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/f599ffd7-ac0b-441f-8a9e-3dd86a282ae0.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;和植物园的前山相比，后面看起来荒凉了一些。青草没有长满整片黄土，留下大片大片光秃秃的地面，落满了枯叶。树木很多但是枝叶并不茂盛。</p>
-<ul>
-<li>奇特的花？</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/294161b4-1ca9-437d-bc4e-9ae40960565e.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;我们在下山的路上边走边休息，宝贝突然发现了几株和周围画风格格不入的植物，叶子像是用蜡笔画出来的。宝贝将它们拍了下来，一共就只有四五株，悄悄藏在路边，给细心观察的人一个惊喜。</p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;逛了三四个小时，我们还有很多地方没有去。一直走其实很容易累，但是里面还是设置了不少椅子亭子供游客休息。植物园是一个亲近大自然的好地方，除了植物也有许多的鸟类，在路上鸟鸣声会一直充当BGM。这样的地方不同的季节就会有不同的景色，现在已经是来年的春夏了，我和宝贝有时间还会一起去逛逛。</p>
-<center>（四）</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;和小宝一起到塔子山公园玩，整个公园面积很大，但是没有什么好玩的，植物和鸟类都比较多，环境还可以。</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/b620a65b-23db-46cb-a8d7-b9e9956b7ff7.jpg"></p>
-<ul>
-<li>九天楼</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/65f2ed8e-d605-43ae-8a76-a5f9d29e767f.jpg" alt="九天楼"></p>
-<ul>
-<li>公园外围</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/87cfa660-56b7-4f17-9687-6d726a34cbc0.jpg" alt="外围"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;我们从公园出来后在路边发现了很多想豆角一样的植物</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/8b4eb008-6afa-4d87-8064-7ae421ef72af.jpg"></p>
-<center>(五)</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;三天假期，和小宝到武侯祠逛逛。</p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;一到假期这些景区就是人山人海，这里主要是记载一些蜀汉的人物事迹，历史渊源，如果是历史特别是蜀汉历史的爱好者会觉得这里很有意思，但是不是很适合情侣一起，里面的布局安排不太行，很容易兜圈子。而且人太多了想拍照留念都不好拍，不过是和小宝一起逛，也还是有趣。</p>
-<ul>
-<li>立石</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/7c5dcc9c-b749-4379-9889-a29a7be519d2.jpg"></p>
-<ul>
-<li>唐安刘芬书石</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/8c3fde95-0d5a-4e06-a01d-b409e0733a2d.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;有很多人物的塑像没有拍下来，一是人太多了不好拍照，二是看塑像的地方离塑像太近了，拍出来效果不佳。</p>
-<ul>
-<li>翠明楼前</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/9800f469-6e10-480c-b62d-b82e0994a3a5.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;武侯祠入口右边就是锦里古街，不论是人造的还是保留下来的，整条街道确实有“古”的风格，有不少卖零食的小店发些试吃品，如果挨着挨着拿估计都能吃个半饱。我和小宝一直牵着慢慢逛，感觉比武侯祠有意思些。哦对了，武侯祠和锦里外面那一截有非常多的藏族人，特征也是非常明显，几乎都是卷发黑皮肤，面相有些不善，扎堆聚集在一起，走旁边经过的时候其实还是有点压迫感的。附近有很多藏族人开的喇嘛用品店，里面卖些袈裟法器之类的东西，路上也有不少喇嘛。总的来说还是和小宝一起度过了个不错的假期。</p>
-<center>(六)</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;小宝来我学校，把这个平淡的周末变得开心有趣。</p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;虽然学校不大，但是真逛起来还是要逛一段时间，和小宝不是第一次逛了，但是我们每次都可以发现一些新的有趣的东西。和小宝一起逛比平时我自己在学校里散步有意思得多。</p>
-<ul>
-<li>小路</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/6aaa4d9c-e10b-42c3-84ba-cdd9d223d040.jpg"></p>
-<ul>
-<li>体育馆外</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/b8378123-1020-4b67-b4c6-1e8e955efa2b.jpg"></p>
-<ul>
-<li>游泳馆前</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/00ae25fe-7839-4797-800a-179ae8d020b8.jpg"></p>
-<ul>
-<li>银杏大道</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/e5cffe8c-6888-4420-a699-52718fff76cc.jpg"></p>
-<ul>
-<li>和小宝一起吃学校食堂</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/d28d8dcb-3b77-486c-b769-9b3e6b272587.jpg"></p>
-<center>（七）</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;我们回成都出来的地铁站外有一家麦当劳，坐车太累了不想走远我们就会在这里吃上一顿。</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/eb524fb6-b9ce-4e80-934d-88cf90bd41a6.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/9645b4f1-a33d-482e-b0b4-43875617e629.jpg"></p>
-<p>（这个超级腻）</p>
-<center>(八)</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;白家肥肠粉味道确实不错，我和小宝去吃了好几次了，搭配一个牛肉锅盔越吃越香。</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/feafd7df-787c-40af-8fe6-be85b94f4f8b.jpg"></p>
-<center>(九)</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;天府广场下面有很多小餐馆，这家烤肉味道还算不错，我们第一次到天府广场玩就吃的这家。</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/37e177b7-aa6f-482f-8648-5d19b8339f68.jpg"></p>
-<center>(十)</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;以前没吃过凉糕，这次和小宝一起尝尝，甜津津的很好吃。</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/88c4d4e0-f0e2-45ef-a532-04e265492c9c.jpg"></p>
-<center>(十一)</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;和小宝一起吃拉面，以前看火影忍者就很好奇日本的拉面是什么味道的。这家老板是日本人应该还是很正宗的，但是不好吃，吃不惯。</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/96e5c970-a2ea-4890-aac3-b3decb2feba9.jpg"></p>
-<center>(十二)</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Hello Kitty 小蛋糕，卖相和味道都不错 ::happy:</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/fe7680e4-d03a-4bf9-8910-285e93b55b45.jpg"></p>
-<center>(十三)</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;和小宝一起逛商场，发现一只野生小八！</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/4fb50836-d77d-4e6e-bdae-1abbb9be10a9.jpg"></p>
-<center>（十四）</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;小宝选了一家牛排海鲜自助我们专门打的过去，结果发现太火爆了还要排队入场，前面十好几桌，而且时间也不早了，于是决定和小宝一起去吃肯德基。</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/1a560fcb-23ad-4484-be2a-bd145c0d16b3.jpg"></p>
+<h2 id="雨夜和回家的路"><a href="#雨夜和回家的路" class="headerlink" title="雨夜和回家的路"></a>雨夜和回家的路</h2><p><strong>雨夜</strong></p>
+<div class="photo-row"><a href="/image/posts/b1e47038-af00-4f21-8b9c-917e7544bb2c.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/b1e47038-af00-4f21-8b9c-917e7544bb2c.webp" alt="雨夜 · 1" loading="lazy"></a></div>
+<p><strong>桥上</strong></p>
+<div class="photo-row"><a href="/image/posts/63bd9427-74e0-4071-aeb6-0107c67bda49.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/63bd9427-74e0-4071-aeb6-0107c67bda49.webp" alt="桥上 · 1" loading="lazy"></a></div>
+<p>到小区门口等小宝，一只修勾朝我眨了下眼（wink）。</p>
+<div class="photo-row"><a href="/image/posts/a00499ff-d2f7-4f96-91cf-d39e390b6af7.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/a00499ff-d2f7-4f96-91cf-d39e390b6af7.webp" alt="小区门口的小狗" loading="lazy"></a></div>
+<p><strong>河边</strong></p>
+<div class="photo-row"><a href="/image/posts/821d6761-1f5a-4045-b81e-9057a2539727.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/821d6761-1f5a-4045-b81e-9057a2539727.webp" alt="河边 · 1" loading="lazy"></a><a href="/image/posts/1542f368-844c-45d5-b7b8-e6abe5081585.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/1542f368-844c-45d5-b7b8-e6abe5081585.webp" alt="河边 · 2" loading="lazy"></a></div>
+<p><strong>这是一条连接我家和小宝家的路</strong></p>
+<div class="photo-row"><a href="/image/posts/ac9776e4-38d0-4a01-a287-d6d450fc8388.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/ac9776e4-38d0-4a01-a287-d6d450fc8388.webp" alt="这是一条连接我家和小宝家的路 · 1" loading="lazy"></a></div>
+<p><strong>小洋房</strong></p>
+<div class="photo-row"><a href="/image/posts/d92fea43-a576-4233-a941-d34ce4360b80.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/d92fea43-a576-4233-a941-d34ce4360b80.webp" alt="小洋房 · 1" loading="lazy"></a></div>
+<h2 id="成都博物馆"><a href="#成都博物馆" class="headerlink" title="成都博物馆"></a>成都博物馆</h2><p>这周和女朋友去了成都博物馆。逛了好几层，最后留在我脑子里的，居然是临走前才看到的那头大象。</p>
+<p>一楼出口旁摆着一头非洲象标本。它叫什么名字，我已经记不清了。标本非常精致，大象身上的褶皱、体毛都能清楚地看见。以前只在电视里见过非洲象，这样近距离还是第一次，从照片上感受不到，到它跟前会发现它真的非常大，和一层住房的高度相当。</p>
+<p>我在脑海里想象这头庞然大物动起来的样子，竟然真给我搞紧张了，像是刻在基因里的对这样大体型生物的恐惧，牵着女朋友的手都不自觉地捏紧了。没好意思跟她说是这个原因，哈哈哈。</p>
+<div class="photo-row"><a href="/image/posts/b834347f-c60e-4bf6-8b62-662353ad6b82.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/b834347f-c60e-4bf6-8b62-662353ad6b82.webp" alt="成都博物馆的非洲象标本 · 1" loading="lazy"></a></div>
+<p>整个博物馆有好几层，每层的面积也很大。</p>
+<p>那天人多，天气又热，刚进馆时我有点烦躁，什么都看不进去。女朋友牵着我慢慢走，不时指给我看一些好玩的东西。走着走着，我也看入了迷。</p>
+<p><strong>神秘的三星堆面具</strong></p>
+<div class="photo-row"><a href="/image/posts/5415f94e-a894-4b0d-a144-ecd64640b2db.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/5415f94e-a894-4b0d-a144-ecd64640b2db.webp" alt="神秘的三星堆面具 · 1" loading="lazy"></a></div>
+<p><strong>一些石像人俑</strong></p>
+<div class="photo-row"><a href="/image/posts/06d7debc-5da1-4edd-bb1e-fffae3d332f0.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/06d7debc-5da1-4edd-bb1e-fffae3d332f0.webp" alt="一些石像人俑 · 1" loading="lazy"></a><a href="/image/posts/bb9d422a-5e92-484a-bdcf-aca666319b76.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/bb9d422a-5e92-484a-bdcf-aca666319b76.webp" alt="一些石像人俑 · 2" loading="lazy"></a></div>
+<div class="photo-row"><a href="/image/posts/677f815e-8561-496a-9512-e164343418a5.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/677f815e-8561-496a-9512-e164343418a5.webp" alt="一些石像人俑 · 3" loading="lazy"></a><a href="/image/posts/3d50a1b1-c2fe-4587-a13f-449d6c0077e3.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/3d50a1b1-c2fe-4587-a13f-449d6c0077e3.webp" alt="一些石像人俑 · 4" loading="lazy"></a></div>
+<div class="photo-row"><a href="/image/posts/dfc37c84-f4fb-4c95-9f91-b38262423d63.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/dfc37c84-f4fb-4c95-9f91-b38262423d63.webp" alt="一些石像人俑 · 5" loading="lazy"></a><a href="/image/posts/2806bddd-154c-4732-98cf-5e9e46d53ec9.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/2806bddd-154c-4732-98cf-5e9e46d53ec9.webp" alt="一些石像人俑 · 6" loading="lazy"></a></div>
+<div class="photo-row"><a href="/image/posts/1f629603-2b7a-4d98-a6dd-bd32d8ca1e5b.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/1f629603-2b7a-4d98-a6dd-bd32d8ca1e5b.webp" alt="一些石像人俑 · 7" loading="lazy"></a></div>
+<p>像上面这样的人像有很多。有些嬉皮笑脸，有些紧皱眉头，姿势各异十分有意思，不知道是不是古代雕刻师的表现手法，这些各式各样的动作表情在现代人看来会感觉比较夸张或者觉得好笑。最后这个石像已经成为一个标志性的东西了，博物馆里有不少它的周边，一些地铁站也有它的标志。</p>
+<p><strong>将军俑</strong></p>
+<div class="photo-row"><a href="/image/posts/6ddd6b3c-c621-4f78-94da-7a4f90943b56.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/6ddd6b3c-c621-4f78-94da-7a4f90943b56.webp" alt="将军俑 · 1" loading="lazy"></a></div>
+<p>（这位将军看着有点像我印象里的张献忠，哈哈。）</p>
+<div class="photo-row"><a href="/image/posts/44c4c76a-51bb-49c8-a920-5cad596770ec.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/44c4c76a-51bb-49c8-a920-5cad596770ec.webp" alt="将军俑 · 2" loading="lazy"></a></div>
+<p><strong>阿育王像</strong></p>
+<div class="photo-row"><a href="/image/posts/82644401-a9fd-4173-8b6f-e5ad0aea776f.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/82644401-a9fd-4173-8b6f-e5ad0aea776f.webp" alt="阿育王像 · 1" loading="lazy"></a></div>
+<p>阿育王像旁边是一些佛像观音像之类的，还有一个巨大的佛头，但是出于一种敬畏的心理我和女朋友都只是看了看没有拍照。</p>
+<p><strong>针灸铜人（迷你版）</strong></p>
+<div class="photo-row"><a href="/image/posts/6e53b2db-29c3-4e94-9488-62bb7a823b45.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/6e53b2db-29c3-4e94-9488-62bb7a823b45.webp" alt="针灸铜人(迷你版) · 1" loading="lazy"></a></div>
+<p>想起了以前看过的一部电影，就是讲针灸铜人的由来。这个超级迷你，在我印象中针灸铜人应该差不多有半个人高。</p>
+<p><strong>石兽</strong></p>
+<div class="photo-row"><a href="/image/posts/dc01e977-8ae0-45e1-b458-a349b977a961.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/dc01e977-8ae0-45e1-b458-a349b977a961.webp" alt="石兽 · 1" loading="lazy"></a><a href="/image/posts/fdfb3fcd-133d-4df7-928e-ede9529724c2.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/fdfb3fcd-133d-4df7-928e-ede9529724c2.webp" alt="石兽 · 2" loading="lazy"></a></div>
+<div class="photo-row"><a href="/image/posts/d92e9e39-0084-4718-aadf-4e352c867c04.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/d92e9e39-0084-4718-aadf-4e352c867c04.webp" alt="石兽 · 3" loading="lazy"></a><a href="/image/posts/1580cc7f-5078-43c1-be24-0b38f042eb60.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/1580cc7f-5078-43c1-be24-0b38f042eb60.webp" alt="石兽 · 4" loading="lazy"></a></div>
+<p><strong>玉器</strong></p>
+<div class="photo-row"><a href="/image/posts/b1edaa19-8b46-4200-910a-69b47edcabe7.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/b1edaa19-8b46-4200-910a-69b47edcabe7.webp" alt="玉器 · 1" loading="lazy"></a><a href="/image/posts/6a8ab2d5-63a5-4631-8c53-8b311ac762ac.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/6a8ab2d5-63a5-4631-8c53-8b311ac762ac.webp" alt="玉器 · 2" loading="lazy"></a></div>
+<div class="photo-row"><a href="/image/posts/9c5a42f8-a634-4466-aed4-7302d4825ea1.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/9c5a42f8-a634-4466-aed4-7302d4825ea1.webp" alt="玉器 · 3" loading="lazy"></a></div>
+<p><strong>瓷器</strong></p>
+<div class="photo-row"><a href="/image/posts/f303f46b-a856-455c-b4dc-9acae300c7c8.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/f303f46b-a856-455c-b4dc-9acae300c7c8.webp" alt="瓷器 · 1" loading="lazy"></a><a href="/image/posts/bd7d8271-0062-4b0a-b124-bd3d8c75aedd.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/bd7d8271-0062-4b0a-b124-bd3d8c75aedd.webp" alt="瓷器 · 2" loading="lazy"></a></div>
+<p>（好像三星堆的那种风格）</p>
+<p><strong>进馆之前女朋友发现的超大树叶</strong></p>
+<div class="photo-row"><a href="/image/posts/8398346b-86ee-46a0-8380-d47422ccf37b.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/8398346b-86ee-46a0-8380-d47422ccf37b.webp" alt="进馆之前女朋友发现的超大树叶 · 1" loading="lazy"></a><a href="/image/posts/013b611b-78b6-41f3-a722-9fd24178920b.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/013b611b-78b6-41f3-a722-9fd24178920b.webp" alt="进馆之前女朋友发现的超大树叶 · 2" loading="lazy"></a></div>
+<p>由于里面比较拥挤，照片只能随手稳着拍，这些只是博物馆的冰山一角，还有许多有意思的玩意，像皮影人、古人的日用品和家具，要是每件物品都细看估计一整天都看不完。我和女朋友也只是简简单单地走马观花，但是就这么一趟下来走完还是很累。</p>
+<p>我外套穿得比较厚，走着走着就开始不停地冒汗，中途干脆脱掉拿着，但是我们各自手里也拿着不少东西，等逛完了手都有点麻木了，所以以后去这样的地方还是尽量轻装上阵，整体的游玩感受肯定会好不少。总的来说，有女朋友陪着一起逛这么一趟还是超级开心的。</p>
+<h2 id="初秋的成都植物园"><a href="#初秋的成都植物园" class="headerlink" title="初秋的成都植物园"></a>初秋的成都植物园</h2><p>又到周末，我和宝贝一同前往成都市植物园。这是我第一次去植物园，整体环境还是非常不错的，植物园的面积很大，游客不算特别多。我和宝贝手牵手，没有刻意去走设计好的路线，随心所欲，自由漫步。</p>
+<p><strong>一处小溪</strong></p>
+<div class="photo-row"><a href="/image/posts/70a6a83f-3ef2-482c-9560-ea50f7e869bc.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/70a6a83f-3ef2-482c-9560-ea50f7e869bc.webp" alt="一处小溪 · 1" loading="lazy"></a></div>
+<p>溪水非常清澈，这样的涓涓细流出现在我面前已经是很久很久以前。一片生机盎然，我和宝贝停下脚步，共同记录。</p>
+<p><strong>不知名植物</strong></p>
+<div class="photo-row"><a href="/image/posts/acdcda82-79b6-4f6a-abe1-d0eb3168bdde.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/acdcda82-79b6-4f6a-abe1-d0eb3168bdde.webp" alt="不知名植物 · 1" loading="lazy"></a></div>
+<p><strong>红枫</strong></p>
+<div class="photo-row"><a href="/image/posts/1963d595-a84e-455f-b0e2-62780377c68e.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/1963d595-a84e-455f-b0e2-62780377c68e.webp" alt="红枫 · 1" loading="lazy"></a><a href="/image/posts/2b4db7ae-3fad-4c1f-abb0-ffd9adb16544.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/2b4db7ae-3fad-4c1f-abb0-ffd9adb16544.webp" alt="红枫 · 2" loading="lazy"></a></div>
+<div class="photo-row"><a href="/image/posts/654947c2-f348-4fd5-bb5b-a0a4f6119b78.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/654947c2-f348-4fd5-bb5b-a0a4f6119b78.webp" alt="红枫 · 3" loading="lazy"></a><a href="/image/posts/e4887687-e710-4e10-bdbf-595fb8ab130a.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/e4887687-e710-4e10-bdbf-595fb8ab130a.webp" alt="红枫 · 4" loading="lazy"></a></div>
+<p>进入初秋，红枫的叶子还没有完全变红，但是在一片墨绿中已经十分显眼。凑近几棵茂密的红枫里，数不尽的枫叶像星星把镜头围住，我和宝贝靠在一起，欣赏这片美丽的星光。</p>
+<p><strong>桫椤</strong></p>
+<div class="photo-row"><a href="/image/posts/43fdef9e-9b55-4648-9317-06fcc0306928.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/43fdef9e-9b55-4648-9317-06fcc0306928.webp" alt="桫椤 · 1" loading="lazy"></a></div>
+<p><strong>林间</strong></p>
+<div class="photo-row"><a href="/image/posts/2ef95ed7-cf74-4ae5-baad-e98ccd6bb833.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/2ef95ed7-cf74-4ae5-baad-e98ccd6bb833.webp" alt="植物园山路 · 1" loading="lazy"></a><a href="/image/posts/94f7f43b-b72e-45cf-aca3-cbfbe5739a42.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/94f7f43b-b72e-45cf-aca3-cbfbe5739a42.webp" alt="植物园山路 · 2" loading="lazy"></a></div>
+<p>红土上既有参天的大树，也有不少幼苗。</p>
+<div class="photo-row"><a href="/image/posts/e7562338-4e99-4d35-88ea-d154d5fb5cc9.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/e7562338-4e99-4d35-88ea-d154d5fb5cc9.webp" alt="植物园山路 · 3" loading="lazy"></a><a href="/image/posts/f599ffd7-ac0b-441f-8a9e-3dd86a282ae0.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/f599ffd7-ac0b-441f-8a9e-3dd86a282ae0.webp" alt="植物园山路 · 4" loading="lazy"></a></div>
+<p>和植物园的前山相比，后面看起来荒凉了一些。青草没有长满整片黄土，留下大片大片光秃秃的地面，落满了枯叶。树木很多但是枝叶并不茂盛。</p>
+<p><strong>奇特的花？</strong></p>
+<div class="photo-row"><a href="/image/posts/294161b4-1ca9-437d-bc4e-9ae40960565e.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/294161b4-1ca9-437d-bc4e-9ae40960565e.webp" alt="奇特的花？ · 1" loading="lazy"></a></div>
+<p>我们在下山的路上边走边休息，宝贝突然发现了几株和周围画风格格不入的植物，叶子像是用蜡笔画出来的。宝贝将它们拍了下来，一共就只有四五株，悄悄藏在路边，给细心观察的人一个惊喜。</p>
+<p>逛了三四个小时，我们还有很多地方没有去。一直走其实很容易累，但是里面还是设置了不少椅子亭子供游客休息。</p>
+<p>植物园是一个亲近大自然的好地方，除了植物也有许多的鸟类，在路上鸟鸣声会一直充当 BGM。这样的地方不同的季节就会有不同的景色，现在已经是来年的春夏了，我和宝贝有时间还会一起去逛逛。</p>
+<h2 id="塔子山公园"><a href="#塔子山公园" class="headerlink" title="塔子山公园"></a>塔子山公园</h2><p>和小宝一起到塔子山公园玩，整个公园面积很大，但是没有什么好玩的，植物和鸟类都比较多，环境还可以。</p>
+<div class="photo-row"><a href="/image/posts/b620a65b-23db-46cb-a8d7-b9e9956b7ff7.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/b620a65b-23db-46cb-a8d7-b9e9956b7ff7.webp" alt="塔子山公园 · 1" loading="lazy"></a></div>
+<p><strong>九天楼</strong></p>
+<div class="photo-row"><a href="/image/posts/65f2ed8e-d605-43ae-8a76-a5f9d29e767f.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/65f2ed8e-d605-43ae-8a76-a5f9d29e767f.webp" alt="九天楼" loading="lazy"></a></div>
+<p><strong>公园外围</strong></p>
+<div class="photo-row"><a href="/image/posts/87cfa660-56b7-4f17-9687-6d726a34cbc0.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/87cfa660-56b7-4f17-9687-6d726a34cbc0.webp" alt="外围" loading="lazy"></a></div>
+<p>我们从公园出来后在路边发现了很多像豆角一样的植物。</p>
+<div class="photo-row"><a href="/image/posts/8b4eb008-6afa-4d87-8064-7ae421ef72af.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/8b4eb008-6afa-4d87-8064-7ae421ef72af.webp" alt="公园外像豆角的植物" loading="lazy"></a></div>
+<h2 id="武侯祠和锦里"><a href="#武侯祠和锦里" class="headerlink" title="武侯祠和锦里"></a>武侯祠和锦里</h2><p>三天假期，和小宝到武侯祠逛逛。</p>
+<p>假期的武侯祠真是人山人海，想停下来拍张照都难。喜欢蜀汉历史的人，大概能在这里看上很久。我和小宝倒是老在里面兜圈子，两个人一起逛，绕点路也挺有趣。</p>
+<p><strong>立石</strong></p>
+<div class="photo-row"><a href="/image/posts/7c5dcc9c-b749-4379-9889-a29a7be519d2.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/7c5dcc9c-b749-4379-9889-a29a7be519d2.webp" alt="立石 · 1" loading="lazy"></a></div>
+<p><strong>唐安刘芬书石</strong></p>
+<div class="photo-row"><a href="/image/posts/8c3fde95-0d5a-4e06-a01d-b409e0733a2d.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/8c3fde95-0d5a-4e06-a01d-b409e0733a2d.webp" alt="唐安刘芬书石 · 1" loading="lazy"></a></div>
+<p>有很多人物的塑像没有拍下来，一是人太多了不好拍照，二是看塑像的地方离塑像太近了，拍出来效果不佳。</p>
+<p><strong>翠明楼前</strong></p>
+<div class="photo-row"><a href="/image/posts/9800f469-6e10-480c-b62d-b82e0994a3a5.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/9800f469-6e10-480c-b62d-b82e0994a3a5.webp" alt="翠明楼前 · 1" loading="lazy"></a></div>
+<p>武侯祠入口右边就是锦里古街，不论是人造的还是保留下来的，整条街道确实有“古”的风格，有不少卖零食的小店发些试吃品，如果挨着挨着拿估计都能吃个半饱。我和小宝一直牵着慢慢逛，感觉比武侯祠有意思些。路边还有几家卖袈裟和法器的店。</p>
+<p>总的来说还是和小宝一起度过了个不错的假期。</p>
+<h2 id="带小宝逛校园"><a href="#带小宝逛校园" class="headerlink" title="带小宝逛校园"></a>带小宝逛校园</h2><p>小宝来我学校，把这个平淡的周末变得开心有趣。</p>
+<p>虽然学校不大，但是真逛起来还是要逛一段时间，和小宝不是第一次逛了，但是我们每次都可以发现一些新的有趣的东西。和小宝一起逛比平时我自己在学校里散步有意思得多。</p>
+<p><strong>小路</strong></p>
+<div class="photo-row"><a href="/image/posts/6aaa4d9c-e10b-42c3-84ba-cdd9d223d040.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/6aaa4d9c-e10b-42c3-84ba-cdd9d223d040.webp" alt="小路 · 1" loading="lazy"></a></div>
+<p><strong>体育馆外</strong></p>
+<div class="photo-row"><a href="/image/posts/b8378123-1020-4b67-b4c6-1e8e955efa2b.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/b8378123-1020-4b67-b4c6-1e8e955efa2b.webp" alt="体育馆外 · 1" loading="lazy"></a></div>
+<p><strong>游泳馆前</strong></p>
+<div class="photo-row"><a href="/image/posts/00ae25fe-7839-4797-800a-179ae8d020b8.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/00ae25fe-7839-4797-800a-179ae8d020b8.webp" alt="游泳馆前 · 1" loading="lazy"></a></div>
+<p><strong>银杏大道</strong></p>
+<div class="photo-row"><a href="/image/posts/e5cffe8c-6888-4420-a699-52718fff76cc.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/e5cffe8c-6888-4420-a699-52718fff76cc.webp" alt="银杏大道 · 1" loading="lazy"></a></div>
+<p><strong>和小宝一起吃学校食堂</strong></p>
+<div class="photo-row"><a href="/image/posts/d28d8dcb-3b77-486c-b769-9b3e6b272587.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/d28d8dcb-3b77-486c-b769-9b3e6b272587.webp" alt="和小宝一起吃学校食堂 · 1" loading="lazy"></a></div>
+<h2 id="地铁站外的麦当劳"><a href="#地铁站外的麦当劳" class="headerlink" title="地铁站外的麦当劳"></a>地铁站外的麦当劳</h2><p>我们回成都出来的地铁站外有一家麦当劳，坐车太累了不想走远我们就会在这里吃上一顿。</p>
+<div class="photo-row"><a href="/image/posts/eb524fb6-b9ce-4e80-934d-88cf90bd41a6.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/eb524fb6-b9ce-4e80-934d-88cf90bd41a6.webp" alt="地铁站外的麦当劳 · 1" loading="lazy"></a><a href="/image/posts/9645b4f1-a33d-482e-b0b4-43875617e629.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/9645b4f1-a33d-482e-b0b4-43875617e629.webp" alt="地铁站外的麦当劳 · 2" loading="lazy"></a></div>
+<p>（这个超级腻。）</p>
+<h2 id="白家肥肠粉和牛肉锅盔"><a href="#白家肥肠粉和牛肉锅盔" class="headerlink" title="白家肥肠粉和牛肉锅盔"></a>白家肥肠粉和牛肉锅盔</h2><p>白家肥肠粉味道确实不错，我和小宝去吃了好几次了，搭配一个牛肉锅盔越吃越香。</p>
+<div class="photo-row"><a href="/image/posts/feafd7df-787c-40af-8fe6-be85b94f4f8b.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/feafd7df-787c-40af-8fe6-be85b94f4f8b.webp" alt="白家肥肠粉和牛肉锅盔 · 1" loading="lazy"></a></div>
+<h2 id="天府广场的烤肉"><a href="#天府广场的烤肉" class="headerlink" title="天府广场的烤肉"></a>天府广场的烤肉</h2><p>天府广场下面有很多小餐馆，这家烤肉味道还算不错，我们第一次到天府广场玩就吃的这家。</p>
+<div class="photo-row"><a href="/image/posts/37e177b7-aa6f-482f-8648-5d19b8339f68.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/37e177b7-aa6f-482f-8648-5d19b8339f68.webp" alt="天府广场的烤肉 · 1" loading="lazy"></a></div>
+<h2 id="第一次吃凉糕"><a href="#第一次吃凉糕" class="headerlink" title="第一次吃凉糕"></a>第一次吃凉糕</h2><p>以前没吃过凉糕，这次和小宝一起尝尝，甜津津的很好吃。</p>
+<div class="photo-row"><a href="/image/posts/88c4d4e0-f0e2-45ef-a532-04e265492c9c.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/88c4d4e0-f0e2-45ef-a532-04e265492c9c.webp" alt="第一次吃凉糕 · 1" loading="lazy"></a></div>
+<h2 id="一起去吃拉面"><a href="#一起去吃拉面" class="headerlink" title="一起去吃拉面"></a>一起去吃拉面</h2><p>和小宝一起吃拉面，以前看火影忍者就很好奇日本的拉面是什么味道的。这家店的老板是日本人。正不正宗我说不上来，反正我吃不惯。</p>
+<div class="photo-row"><a href="/image/posts/96e5c970-a2ea-4890-aac3-b3decb2feba9.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/96e5c970-a2ea-4890-aac3-b3decb2feba9.webp" alt="一起去吃拉面 · 1" loading="lazy"></a></div>
+<h2 id="Hello-Kitty-小蛋糕"><a href="#Hello-Kitty-小蛋糕" class="headerlink" title="Hello Kitty 小蛋糕"></a>Hello Kitty 小蛋糕</h2><p>Hello Kitty 小蛋糕，卖相和味道都不错 😊</p>
+<div class="photo-row"><a href="/image/posts/fe7680e4-d03a-4bf9-8910-285e93b55b45.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/fe7680e4-d03a-4bf9-8910-285e93b55b45.webp" alt="Hello Kitty 小蛋糕 · 1" loading="lazy"></a></div>
+<h2 id="商场里的小八"><a href="#商场里的小八" class="headerlink" title="商场里的小八"></a>商场里的小八</h2><p>和小宝一起逛商场，发现一只野生小八！</p>
+<div class="photo-row"><a href="/image/posts/4fb50836-d77d-4e6e-bdae-1abbb9be10a9.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/4fb50836-d77d-4e6e-bdae-1abbb9be10a9.webp" alt="商场里的小八 · 1" loading="lazy"></a></div>
+<h2 id="没吃成的自助餐"><a href="#没吃成的自助餐" class="headerlink" title="没吃成的自助餐"></a>没吃成的自助餐</h2><p>小宝选了一家牛排海鲜自助，我们专门打车过去，结果发现太火爆了还要排队入场，前面十好几桌，而且时间也不早了，于是决定和小宝一起去吃肯德基。</p>
+<div class="photo-row"><a href="/image/posts/1a560fcb-23ad-4484-be2a-bd145c0d16b3.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/1a560fcb-23ad-4484-be2a-bd145c0d16b3.webp" alt="没吃成的自助餐 · 1" loading="lazy"></a></div>
 <p>好久没吃快餐了，偶尔来一次热量炸弹还是很过瘾的，特别是和小宝一起，外面还下着雨。</p>
-<center>（十五）</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;和小宝再逛校园，不一样的季节有不一样的风格，这部分绿化拉满了哈哈哈。</p>
-<ul>
-<li>僻静的小路，和小宝边走边聊天 :happy:</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/3b24cfac-b1bd-433d-bed0-c9274d915fc0.jpg"></p>
-<ul>
-<li>不知名红叶，被冷风吹得有点焉了</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/a2c46728-5cbc-4641-b314-24bee749ffa1.jpg"></p>
-<ul>
-<li>超大古树，现在长满了青苔（最近经常下雨，学校里的树都长了很多青苔）</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/60a55501-8ba3-47be-9387-132c10b298be.jpg"></p>
-<center>(十六)</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;和小宝一起吃酸角，芜湖！</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/b857cec4-f885-4269-8c47-3d9e6c71ab65.jpg"></p>
-<center>(十七)</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;和小宝再一次去逛植物园😎，时隔多天，这次逛得更加彻底！😀</p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;小宝找到的拍摄地点，拍出来就像画一样😘超厉害的小宝😍</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/7fecdf8d-ef80-4a13-b2cc-fcc41835af9d.jpg"></p>
-<ul>
-<li>茂密的树林</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/bf88100f-39c1-46d1-bf70-7aeebc0effe0.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/5a8301cf-f687-447a-aa4c-89d72adff1ed.jpg"></p>
-<ul>
-<li>不知名小花🌹</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/c663eb18-67e6-491d-8480-a5cc034ca0d3.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/3debfd11-e929-4ed0-b6de-c483138aa399.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/d5534d4f-29fc-42f2-a6bf-6ca90f9c5b7a.jpg"></p>
-<ul>
-<li>绿色的枫叶</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/8b64db8f-9e57-4072-9824-fb64a223399d.jpg"></p>
-<ul>
-<li>洁白花簇</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/6cb25fce-47d9-4d13-9da4-9dc6b41be895.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/6dbafec1-1851-42d6-a874-3fa0670b2de3.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/7031c579-7129-4d22-8cec-37b39c909fd9.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/420a5716-5b26-4e89-aec4-c11e54324e23.jpg"></p>
-<ul>
-<li>不知名蕨类</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/f070d36b-4ac3-40e6-992b-caf6cc3ed4e7.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;这里的树上有超多松鼠🐿️，以前还没有在现实中看到过，这次和小宝一起看到了🥰</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/578ffa87-f101-4a99-8971-29c02ba3ebfd.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/109acd8b-2800-4da3-9bab-616047f633aa.jpg"></p>
-<ul>
-<li>打破碗花花</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/2b07c5a4-e095-4f41-90ed-8a39c392b82c.jpg"></p>
-<ul>
-<li>地涌金莲(枯萎版)</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/65906914-dacd-453e-ae71-b5bdfd219ee5.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;植物园真的比较大，走到后面我们已经非常累了，还是没有和小宝把所有地方走完，下次继续🧐，每次还是要选择一定的地方，不能太贪想每个地方都去。</p>
-<center>(十八)</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;这次和小宝去了成都自然博物馆，感觉超级有趣！里面主要是恐龙化石和一些矿石，种类太多了，一下午都看不完😋</p>
-<ul>
-<li>螺丝子</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/236c851e-d2e0-4588-ad09-cdd6c62e500b.jpg"></p>
-<ul>
-<li>修恐龙</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/a3ddeb35-94ca-4fcb-80f2-16c830a37408.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/174c91ae-49f3-41cd-b711-5cdebe8c80ad.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;这头龙特别特别长，开了全景才拍完</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/93db9118-82b8-4831-9553-d8a80f242cfb.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/e1085f0b-7cd5-405a-80c5-087a605f058a.jpg"></p>
-<ul>
-<li>翼龙</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/1a529f84-d26f-4e18-adbb-46e8737d7b1d.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/da53bba3-a509-47f8-84bb-9de0f5c96e5e.jpg"></p>
-<ul>
-<li>三叶虫</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/d49a69c5-41c5-41e1-aabc-d34e993f032f.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/f4428868-8d11-4b6c-912c-5776de4c939c.jpg"></p>
-<ul>
-<li>霸王龙与三角龙</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/c1fe7099-0998-40f9-b763-33ad0d3cd15f.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/54e6a057-309a-430d-a8af-6d0909120df0.jpg"></p>
-<ul>
-<li>大灭绝</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/01648e32-6bbc-4b51-a2c6-9a97eee3c98b.jpg"></p>
-<ul>
-<li>文石</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/03201d7c-0375-475d-8675-c0eb79070e42.jpg"></p>
-<ul>
-<li>青金石</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/51cf5a7d-d825-4c2f-9820-36a0651236b0.jpg"><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/936d5978-48af-4dbb-9513-fa9f4ef48836.jpg"></p>
-<ul>
-<li><p>蓝宝石</p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;这个六射星光蓝宝石在光线方向正确的时候可以变成一个六芒星👓</p>
-</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/813946fa-9306-4f2f-857d-8e6779ddb043.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/1584c027-06b7-43fd-a9df-50ae77cc82c8.jpg"></p>
-<ul>
-<li>方解石</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/2e317516-593c-4dc4-9269-d3c69b51d69f.jpg"></p>
-<ul>
-<li>猫眼石</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/64d83243-67ae-4314-9a14-dacbbb9fb9c2.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/b4cdc74a-ca23-4adf-bbf6-1dd901c7a556.jpg"></p>
-<ul>
-<li>赤铁矿</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/a2f760ef-4aab-41a6-852f-8ae81be26924.jpg"></p>
-<ul>
-<li>紫水晶</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/ea37d79b-4450-4cc6-be7b-0fa9bac6435d.jpg"></p>
-<ul>
-<li>各种萤石</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/2e15151d-22fc-490e-8502-fea26b83c144.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/d87d2a5a-6218-44fc-ad47-e3863d6d520b.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/fa2e0284-658e-4c15-b893-1fdd2ec07a50.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/2647158a-db7b-4688-a7d1-e464c6f96bf2.jpg"></p>
-<ul>
-<li><p>水硅钙石</p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;这个以前化学题经常遇到</p>
-</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/f085d8f8-d2e6-4526-8c61-74bde649f2f1.jpg"></p>
-<ul>
-<li>辉锑矿</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/4cb32b78-5e3f-486a-a24f-31c4725039c2.jpg"></p>
-<ul>
-<li>蓝铜矿</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/daa9cb33-f0ff-4919-825a-8def74a55a3c.jpg"></p>
-<ul>
-<li>铬铅矿和钒铅矿</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/43d9e696-5910-4a01-8e89-d2f1f4116cc5.jpg"></p>
-<ul>
-<li>黄水晶</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/5b8a24a9-aee0-441e-b5de-e9e0040440b2.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/93308632-74f6-4696-ae72-49bd6acb8ee6.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/7c19a966-4091-4bd3-b49d-e9b2c25d9588.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/02faabb5-5168-4909-bf18-a452d76962a2.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;玉化的木头，神奇</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/e38af9cb-eee2-4795-863c-1b4b063c8a6a.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/4885b9e5-bbf2-468f-84fc-0919889c1073.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/14309026-0efc-4b44-a188-73cdca8fc147.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/afc493e3-38a1-458a-87ed-7a8f52d1e3eb.jpg"></p>
-<ul>
-<li>摩根石</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/602e17e5-9d26-47b6-a2e7-8a9d1c3d014e.jpg"></p>
-<ul>
-<li>桃花玉</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/babd805a-9f81-4225-bc8b-1079afed3e15.jpg"></p>
-<ul>
-<li>欧泊</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/dec921eb-ed9b-4505-a5e7-d6ab2a5ad1e4.jpg"></p>
-<ul>
-<li>绿松石</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/b0c2cb5d-5a47-4f2a-8790-cd00ef05e59a.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/86e58ffc-5164-465b-a908-ab0233fc86be.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/4e49849e-7fdc-4ee4-bae3-7658f4cca217.jpg"></p>
-<ul>
-<li>尖晶石</li>
-</ul>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/dbde7732-d5b6-4020-8ba9-12bc8098efcc.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/66736ef7-0912-4c26-ad57-6d1d805387aa.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/2c4ba9bb-d0c2-4899-bd7d-4c7fbebaab6c.jpg"></p>
-<p>&nbsp;&nbsp;&nbsp;&nbsp;馆里的东西种类太多了，一个一个慢慢看要看超级久，开始本来买了奶茶和吃的准备和小宝边逛边吃，不过这些东西不能带进去😢，不过有小宝陪我逛，还是非常不错！😏</p>
-<center>（十九）</center>
-
-<p>&nbsp;&nbsp;&nbsp;&nbsp;又是和小宝逛学校的一个周末😉</p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/053f3454-79a3-425a-81ec-bf276738c74a.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/1726b9fa-0d9a-477a-974d-1c6107c72ab8.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/731ca1bc-71b2-4264-a526-3902a965dd47.jpg"></p>
-<p><img src="https://rorschachblog01.oss-cn-beijing.aliyuncs.com/92b06772-babc-400a-99d1-163e19e78709.jpg"></p>
-<center>（二十）</center>
-
-<center>（二十一）</center>
+<h2 id="再逛校园"><a href="#再逛校园" class="headerlink" title="再逛校园"></a>再逛校园</h2><p>和小宝再逛校园，不一样的季节有不一样的风格，这部分绿化拉满了哈哈哈。</p>
+<p><strong>僻静的小路，和小宝边走边聊天 😊</strong></p>
+<div class="photo-row"><a href="/image/posts/3b24cfac-b1bd-433d-bed0-c9274d915fc0.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/3b24cfac-b1bd-433d-bed0-c9274d915fc0.webp" alt="僻静的小路，和小宝边走边聊天 😊 · 1" loading="lazy"></a></div>
+<p><strong>不知名红叶，被冷风吹得有点蔫了</strong></p>
+<div class="photo-row"><a href="/image/posts/a2c46728-5cbc-4641-b314-24bee749ffa1.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/a2c46728-5cbc-4641-b314-24bee749ffa1.webp" alt="不知名红叶，被冷风吹得有点蔫了 · 1" loading="lazy"></a></div>
+<p><strong>超大古树，现在长满了青苔（最近经常下雨，学校里的树都长了很多青苔）</strong></p>
+<div class="photo-row"><a href="/image/posts/60a55501-8ba3-47be-9387-132c10b298be.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/60a55501-8ba3-47be-9387-132c10b298be.webp" alt="超大古树，现在长满了青苔（最近经常下雨，学校里的树都长了很多青苔） · 1" loading="lazy"></a></div>
+<h2 id="一起吃酸角"><a href="#一起吃酸角" class="headerlink" title="一起吃酸角"></a>一起吃酸角</h2><p>和小宝一起吃酸角，芜湖！</p>
+<div class="photo-row"><a href="/image/posts/b857cec4-f885-4269-8c47-3d9e6c71ab65.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/b857cec4-f885-4269-8c47-3d9e6c71ab65.webp" alt="一起吃酸角 · 1" loading="lazy"></a></div>
+<h2 id="又见植物园"><a href="#又见植物园" class="headerlink" title="又见植物园"></a>又见植物园</h2><p>和小宝再一次去逛植物园😎，时隔多天，这次逛得更加彻底！😀</p>
+<p>小宝找到的拍摄地点，拍出来就像画一样😘超厉害的小宝😍</p>
+<div class="photo-row"><a href="/image/posts/7fecdf8d-ef80-4a13-b2cc-fcc41835af9d.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/7fecdf8d-ef80-4a13-b2cc-fcc41835af9d.webp" alt="又见植物园 · 1" loading="lazy"></a></div>
+<p><strong>茂密的树林</strong></p>
+<div class="photo-row"><a href="/image/posts/bf88100f-39c1-46d1-bf70-7aeebc0effe0.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/bf88100f-39c1-46d1-bf70-7aeebc0effe0.webp" alt="茂密的树林 · 1" loading="lazy"></a><a href="/image/posts/5a8301cf-f687-447a-aa4c-89d72adff1ed.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/5a8301cf-f687-447a-aa4c-89d72adff1ed.webp" alt="茂密的树林 · 2" loading="lazy"></a></div>
+<p><strong>不知名小花🌹</strong></p>
+<div class="photo-row"><a href="/image/posts/c663eb18-67e6-491d-8480-a5cc034ca0d3.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/c663eb18-67e6-491d-8480-a5cc034ca0d3.webp" alt="不知名小花🌹 · 1" loading="lazy"></a><a href="/image/posts/3debfd11-e929-4ed0-b6de-c483138aa399.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/3debfd11-e929-4ed0-b6de-c483138aa399.webp" alt="不知名小花🌹 · 2" loading="lazy"></a></div>
+<div class="photo-row"><a href="/image/posts/d5534d4f-29fc-42f2-a6bf-6ca90f9c5b7a.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/d5534d4f-29fc-42f2-a6bf-6ca90f9c5b7a.webp" alt="不知名小花🌹 · 3" loading="lazy"></a></div>
+<p><strong>绿色的枫叶</strong></p>
+<div class="photo-row"><a href="/image/posts/8b64db8f-9e57-4072-9824-fb64a223399d.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/8b64db8f-9e57-4072-9824-fb64a223399d.webp" alt="绿色的枫叶 · 1" loading="lazy"></a></div>
+<p><strong>洁白花簇</strong></p>
+<div class="photo-row"><a href="/image/posts/6cb25fce-47d9-4d13-9da4-9dc6b41be895.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/6cb25fce-47d9-4d13-9da4-9dc6b41be895.webp" alt="洁白花簇 · 1" loading="lazy"></a><a href="/image/posts/6dbafec1-1851-42d6-a874-3fa0670b2de3.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/6dbafec1-1851-42d6-a874-3fa0670b2de3.webp" alt="洁白花簇 · 2" loading="lazy"></a></div>
+<div class="photo-row"><a href="/image/posts/7031c579-7129-4d22-8cec-37b39c909fd9.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/7031c579-7129-4d22-8cec-37b39c909fd9.webp" alt="洁白花簇 · 3" loading="lazy"></a><a href="/image/posts/420a5716-5b26-4e89-aec4-c11e54324e23.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/420a5716-5b26-4e89-aec4-c11e54324e23.webp" alt="洁白花簇 · 4" loading="lazy"></a></div>
+<p><strong>不知名蕨类</strong></p>
+<div class="photo-row"><a href="/image/posts/f070d36b-4ac3-40e6-992b-caf6cc3ed4e7.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/f070d36b-4ac3-40e6-992b-caf6cc3ed4e7.webp" alt="不知名蕨类 · 1" loading="lazy"></a></div>
+<p>这里的树上有超多松鼠🐿️，以前还没有在现实中看到过，这次和小宝一起看到了🥰</p>
+<div class="photo-row"><a href="/image/posts/578ffa87-f101-4a99-8971-29c02ba3ebfd.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/578ffa87-f101-4a99-8971-29c02ba3ebfd.webp" alt="树上的松鼠 · 1" loading="lazy"></a><a href="/image/posts/109acd8b-2800-4da3-9bab-616047f633aa.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/109acd8b-2800-4da3-9bab-616047f633aa.webp" alt="树上的松鼠 · 2" loading="lazy"></a></div>
+<p><strong>打破碗花花</strong></p>
+<div class="photo-row"><a href="/image/posts/2b07c5a4-e095-4f41-90ed-8a39c392b82c.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/2b07c5a4-e095-4f41-90ed-8a39c392b82c.webp" alt="打破碗花花 · 1" loading="lazy"></a></div>
+<p><strong>地涌金莲（枯萎版）</strong></p>
+<div class="photo-row"><a href="/image/posts/65906914-dacd-453e-ae71-b5bdfd219ee5.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/65906914-dacd-453e-ae71-b5bdfd219ee5.webp" alt="地涌金莲(枯萎版) · 1" loading="lazy"></a></div>
+<p>植物园真的比较大，走到后面我们已经非常累了，还是没有和小宝把所有地方走完，下次继续🧐，每次还是要选择一定的地方，不能太贪想每个地方都去。</p>
+<h2 id="成都自然博物馆"><a href="#成都自然博物馆" class="headerlink" title="成都自然博物馆"></a>成都自然博物馆</h2><p>这次和小宝去了成都自然博物馆，感觉超级有趣！里面主要是恐龙化石和一些矿石，种类太多了，一下午都看不完😋</p>
+<p><strong>螺丝子</strong></p>
+<div class="photo-row"><a href="/image/posts/236c851e-d2e0-4588-ad09-cdd6c62e500b.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/236c851e-d2e0-4588-ad09-cdd6c62e500b.webp" alt="螺丝子 · 1" loading="lazy"></a></div>
+<p><strong>修恐龙</strong></p>
+<div class="photo-row"><a href="/image/posts/a3ddeb35-94ca-4fcb-80f2-16c830a37408.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/a3ddeb35-94ca-4fcb-80f2-16c830a37408.webp" alt="修恐龙 · 1" loading="lazy"></a><a href="/image/posts/174c91ae-49f3-41cd-b711-5cdebe8c80ad.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/174c91ae-49f3-41cd-b711-5cdebe8c80ad.webp" alt="修恐龙 · 2" loading="lazy"></a></div>
+<p>这头龙特别特别长，开了全景才拍完。</p>
+<div class="photo-row"><a href="/image/posts/93db9118-82b8-4831-9553-d8a80f242cfb.webp"><img width="1600" height="1135" decoding="async" src="/image/posts/93db9118-82b8-4831-9553-d8a80f242cfb.webp" alt="修恐龙 · 3" loading="lazy"></a><a href="/image/posts/e1085f0b-7cd5-405a-80c5-087a605f058a.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/e1085f0b-7cd5-405a-80c5-087a605f058a.webp" alt="修恐龙 · 4" loading="lazy"></a></div>
+<p><strong>翼龙</strong></p>
+<div class="photo-row"><a href="/image/posts/1a529f84-d26f-4e18-adbb-46e8737d7b1d.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/1a529f84-d26f-4e18-adbb-46e8737d7b1d.webp" alt="翼龙 · 1" loading="lazy"></a><a href="/image/posts/da53bba3-a509-47f8-84bb-9de0f5c96e5e.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/da53bba3-a509-47f8-84bb-9de0f5c96e5e.webp" alt="翼龙 · 2" loading="lazy"></a></div>
+<p><strong>三叶虫</strong></p>
+<div class="photo-row"><a href="/image/posts/d49a69c5-41c5-41e1-aabc-d34e993f032f.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/d49a69c5-41c5-41e1-aabc-d34e993f032f.webp" alt="三叶虫 · 1" loading="lazy"></a><a href="/image/posts/f4428868-8d11-4b6c-912c-5776de4c939c.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/f4428868-8d11-4b6c-912c-5776de4c939c.webp" alt="三叶虫 · 2" loading="lazy"></a></div>
+<p><strong>霸王龙与三角龙</strong></p>
+<div class="photo-row"><a href="/image/posts/c1fe7099-0998-40f9-b763-33ad0d3cd15f.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/c1fe7099-0998-40f9-b763-33ad0d3cd15f.webp" alt="霸王龙与三角龙 · 1" loading="lazy"></a><a href="/image/posts/54e6a057-309a-430d-a8af-6d0909120df0.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/54e6a057-309a-430d-a8af-6d0909120df0.webp" alt="霸王龙与三角龙 · 2" loading="lazy"></a></div>
+<p><strong>大灭绝</strong></p>
+<div class="photo-row"><a href="/image/posts/01648e32-6bbc-4b51-a2c6-9a97eee3c98b.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/01648e32-6bbc-4b51-a2c6-9a97eee3c98b.webp" alt="大灭绝 · 1" loading="lazy"></a></div>
+<p><strong>文石</strong></p>
+<div class="photo-row"><a href="/image/posts/03201d7c-0375-475d-8675-c0eb79070e42.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/03201d7c-0375-475d-8675-c0eb79070e42.webp" alt="文石 · 1" loading="lazy"></a></div>
+<p><strong>青金石</strong></p>
+<div class="photo-row"><a href="/image/posts/51cf5a7d-d825-4c2f-9820-36a0651236b0.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/51cf5a7d-d825-4c2f-9820-36a0651236b0.webp" alt="青金石 · 1" loading="lazy"></a><a href="/image/posts/936d5978-48af-4dbb-9513-fa9f4ef48836.webp"><img width="720" height="960" decoding="async" src="/image/posts/936d5978-48af-4dbb-9513-fa9f4ef48836.webp" alt="青金石 · 2" loading="lazy"></a></div>
+<p><strong>蓝宝石</strong></p>
+<p>换个角度看，蓝宝石表面会浮出六道星芒。👓</p>
+<div class="photo-row"><a href="/image/posts/813946fa-9306-4f2f-857d-8e6779ddb043.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/813946fa-9306-4f2f-857d-8e6779ddb043.webp" alt="蓝宝石 · 1" loading="lazy"></a><a href="/image/posts/1584c027-06b7-43fd-a9df-50ae77cc82c8.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/1584c027-06b7-43fd-a9df-50ae77cc82c8.webp" alt="蓝宝石 · 2" loading="lazy"></a></div>
+<p><strong>方解石</strong></p>
+<div class="photo-row"><a href="/image/posts/2e317516-593c-4dc4-9269-d3c69b51d69f.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/2e317516-593c-4dc4-9269-d3c69b51d69f.webp" alt="方解石 · 1" loading="lazy"></a></div>
+<p><strong>猫眼石</strong></p>
+<div class="photo-row"><a href="/image/posts/64d83243-67ae-4314-9a14-dacbbb9fb9c2.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/64d83243-67ae-4314-9a14-dacbbb9fb9c2.webp" alt="猫眼石 · 1" loading="lazy"></a><a href="/image/posts/b4cdc74a-ca23-4adf-bbf6-1dd901c7a556.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/b4cdc74a-ca23-4adf-bbf6-1dd901c7a556.webp" alt="猫眼石 · 2" loading="lazy"></a></div>
+<p><strong>赤铁矿</strong></p>
+<div class="photo-row"><a href="/image/posts/a2f760ef-4aab-41a6-852f-8ae81be26924.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/a2f760ef-4aab-41a6-852f-8ae81be26924.webp" alt="赤铁矿 · 1" loading="lazy"></a></div>
+<p><strong>紫水晶</strong></p>
+<div class="photo-row"><a href="/image/posts/ea37d79b-4450-4cc6-be7b-0fa9bac6435d.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/ea37d79b-4450-4cc6-be7b-0fa9bac6435d.webp" alt="紫水晶 · 1" loading="lazy"></a></div>
+<p><strong>各种萤石</strong></p>
+<div class="photo-row"><a href="/image/posts/2e15151d-22fc-490e-8502-fea26b83c144.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/2e15151d-22fc-490e-8502-fea26b83c144.webp" alt="各种萤石 · 1" loading="lazy"></a><a href="/image/posts/d87d2a5a-6218-44fc-ad47-e3863d6d520b.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/d87d2a5a-6218-44fc-ad47-e3863d6d520b.webp" alt="各种萤石 · 2" loading="lazy"></a></div>
+<div class="photo-row"><a href="/image/posts/fa2e0284-658e-4c15-b893-1fdd2ec07a50.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/fa2e0284-658e-4c15-b893-1fdd2ec07a50.webp" alt="各种萤石 · 3" loading="lazy"></a><a href="/image/posts/2647158a-db7b-4688-a7d1-e464c6f96bf2.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/2647158a-db7b-4688-a7d1-e464c6f96bf2.webp" alt="各种萤石 · 4" loading="lazy"></a></div>
+<p><strong>水硅钙石</strong></p>
+<p>这个以前化学题经常遇到</p>
+<div class="photo-row"><a href="/image/posts/f085d8f8-d2e6-4526-8c61-74bde649f2f1.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/f085d8f8-d2e6-4526-8c61-74bde649f2f1.webp" alt="水硅钙石 · 1" loading="lazy"></a></div>
+<p><strong>辉锑矿</strong></p>
+<div class="photo-row"><a href="/image/posts/4cb32b78-5e3f-486a-a24f-31c4725039c2.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/4cb32b78-5e3f-486a-a24f-31c4725039c2.webp" alt="辉锑矿 · 1" loading="lazy"></a></div>
+<p><strong>蓝铜矿</strong></p>
+<div class="photo-row"><a href="/image/posts/daa9cb33-f0ff-4919-825a-8def74a55a3c.webp"><img width="1200" height="1600" decoding="async" src="/image/posts/daa9cb33-f0ff-4919-825a-8def74a55a3c.webp" alt="蓝铜矿 · 1" loading="lazy"></a></div>
+<p><strong>铬铅矿和钒铅矿</strong></p>
+<div class="photo-row"><a href="/image/posts/43d9e696-5910-4a01-8e89-d2f1f4116cc5.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/43d9e696-5910-4a01-8e89-d2f1f4116cc5.webp" alt="铬铅矿和钒铅矿 · 1" loading="lazy"></a></div>
+<p><strong>黄水晶</strong></p>
+<div class="photo-row"><a href="/image/posts/5b8a24a9-aee0-441e-b5de-e9e0040440b2.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/5b8a24a9-aee0-441e-b5de-e9e0040440b2.webp" alt="黄水晶 · 1" loading="lazy"></a><a href="/image/posts/93308632-74f6-4696-ae72-49bd6acb8ee6.webp"><img width="1600" height="1200" decoding="async" src="/image/posts/93308632-74f6-4696-ae72-49bd6acb8ee6.webp" alt="黄水晶 · 2" loading="lazy"></a></div>
+<div class="photo-row"><a href="/image/posts/7c19a966-4091-4bd3-b49d-e9b2c25d9588.webp"><img width="960" height="720" decoding="async" src="/image/posts/7c19a966-4091-4bd3-b49d-e9b2c25d9588.webp" alt="黄水晶 · 3" loading="lazy"></a><a href="/image/posts/02faabb5-5168-4909-bf18-a452d76962a2.webp"><img width="960" height="720" decoding="async" src="/image/posts/02faabb5-5168-4909-bf18-a452d76962a2.webp" alt="黄水晶 · 4" loading="lazy"></a></div>
+<p>玉化的木头，神奇</p>
+<div class="photo-row"><a href="/image/posts/e38af9cb-eee2-4795-863c-1b4b063c8a6a.webp"><img width="720" height="960" decoding="async" src="/image/posts/e38af9cb-eee2-4795-863c-1b4b063c8a6a.webp" alt="玉化的木头" loading="lazy"></a><a href="/image/posts/4885b9e5-bbf2-468f-84fc-0919889c1073.webp"><img width="720" height="960" decoding="async" src="/image/posts/4885b9e5-bbf2-468f-84fc-0919889c1073.webp" alt="玉化的木头" loading="lazy"></a></div>
+<div class="photo-row"><a href="/image/posts/14309026-0efc-4b44-a188-73cdca8fc147.webp"><img width="720" height="960" decoding="async" src="/image/posts/14309026-0efc-4b44-a188-73cdca8fc147.webp" alt="玉化的木头" loading="lazy"></a><a href="/image/posts/afc493e3-38a1-458a-87ed-7a8f52d1e3eb.webp"><img width="720" height="960" decoding="async" src="/image/posts/afc493e3-38a1-458a-87ed-7a8f52d1e3eb.webp" alt="玉化的木头" loading="lazy"></a></div>
+<p><strong>摩根石</strong></p>
+<div class="photo-row"><a href="/image/posts/602e17e5-9d26-47b6-a2e7-8a9d1c3d014e.webp"><img width="720" height="960" decoding="async" src="/image/posts/602e17e5-9d26-47b6-a2e7-8a9d1c3d014e.webp" alt="摩根石 · 1" loading="lazy"></a></div>
+<p><strong>桃花玉</strong></p>
+<div class="photo-row"><a href="/image/posts/babd805a-9f81-4225-bc8b-1079afed3e15.webp"><img width="720" height="960" decoding="async" src="/image/posts/babd805a-9f81-4225-bc8b-1079afed3e15.webp" alt="桃花玉 · 1" loading="lazy"></a></div>
+<p><strong>欧泊</strong></p>
+<div class="photo-row"><a href="/image/posts/dec921eb-ed9b-4505-a5e7-d6ab2a5ad1e4.webp"><img width="720" height="960" decoding="async" src="/image/posts/dec921eb-ed9b-4505-a5e7-d6ab2a5ad1e4.webp" alt="欧泊 · 1" loading="lazy"></a></div>
+<p><strong>绿松石</strong></p>
+<div class="photo-row"><a href="/image/posts/b0c2cb5d-5a47-4f2a-8790-cd00ef05e59a.webp"><img width="960" height="720" decoding="async" src="/image/posts/b0c2cb5d-5a47-4f2a-8790-cd00ef05e59a.webp" alt="绿松石 · 1" loading="lazy"></a><a href="/image/posts/86e58ffc-5164-465b-a908-ab0233fc86be.webp"><img width="960" height="720" decoding="async" src="/image/posts/86e58ffc-5164-465b-a908-ab0233fc86be.webp" alt="绿松石 · 2" loading="lazy"></a></div>
+<div class="photo-row"><a href="/image/posts/4e49849e-7fdc-4ee4-bae3-7658f4cca217.webp"><img width="960" height="720" decoding="async" src="/image/posts/4e49849e-7fdc-4ee4-bae3-7658f4cca217.webp" alt="绿松石 · 3" loading="lazy"></a></div>
+<p><strong>尖晶石</strong></p>
+<div class="photo-row"><a href="/image/posts/dbde7732-d5b6-4020-8ba9-12bc8098efcc.webp"><img width="960" height="720" decoding="async" src="/image/posts/dbde7732-d5b6-4020-8ba9-12bc8098efcc.webp" alt="尖晶石 · 1" loading="lazy"></a><a href="/image/posts/66736ef7-0912-4c26-ad57-6d1d805387aa.webp"><img width="720" height="960" decoding="async" src="/image/posts/66736ef7-0912-4c26-ad57-6d1d805387aa.webp" alt="尖晶石 · 2" loading="lazy"></a></div>
+<div class="photo-row"><a href="/image/posts/2c4ba9bb-d0c2-4899-bd7d-4c7fbebaab6c.webp"><img width="960" height="720" decoding="async" src="/image/posts/2c4ba9bb-d0c2-4899-bd7d-4c7fbebaab6c.webp" alt="尖晶石 · 3" loading="lazy"></a></div>
+<p>馆里的东西种类太多了，一个一个慢慢看要看超级久。本来买了奶茶和吃的，准备和小宝边逛边吃，结果不能带进去😢。有小宝陪我逛，还是非常不错！😏</p>
+<h2 id="周末又回到学校"><a href="#周末又回到学校" class="headerlink" title="周末又回到学校"></a>周末又回到学校</h2><p>又是和小宝逛学校的一个周末😉</p>
+<div class="photo-row"><a href="/image/posts/053f3454-79a3-425a-81ec-bf276738c74a.webp"><img width="720" height="960" decoding="async" src="/image/posts/053f3454-79a3-425a-81ec-bf276738c74a.webp" alt="周末又回到学校 · 1" loading="lazy"></a><a href="/image/posts/1726b9fa-0d9a-477a-974d-1c6107c72ab8.webp"><img width="720" height="960" decoding="async" src="/image/posts/1726b9fa-0d9a-477a-974d-1c6107c72ab8.webp" alt="周末又回到学校 · 2" loading="lazy"></a></div>
+<div class="photo-row"><a href="/image/posts/731ca1bc-71b2-4264-a526-3902a965dd47.webp"><img width="720" height="960" decoding="async" src="/image/posts/731ca1bc-71b2-4264-a526-3902a965dd47.webp" alt="周末又回到学校 · 3" loading="lazy"></a><a href="/image/posts/92b06772-babc-400a-99d1-163e19e78709.webp"><img width="720" height="960" decoding="async" src="/image/posts/92b06772-babc-400a-99d1-163e19e78709.webp" alt="周末又回到学校 · 4" loading="lazy"></a></div>
 
         </div>
-        
-            <section class="post-copyright">
-                
-                    <p class="copyright-item">
-                        <span>作者:</span>
-                        <span>Rorschach</span>
-                    </p>
-                
-                
-                
-                
-    
-            </section>
         
         <section class="post-tags">
             <div>
@@ -825,23 +460,25 @@
                 <span class="tag">
                     
                     
-                        <a href="/tags/together/"># together</a>
+                        <a href="/tags/%E6%88%90%E9%83%BD/"># 成都</a>
+                    
+                        <a href="/tags/%E6%91%84%E5%BD%B1/"># 摄影</a>
                     
                         
                 </span>
             </div>
             <div>
-                <a href="javascript:window.history.back();">返回</a>
+                <a href="/archives/">全部文章</a>
                 <span>· </span>
                 <a href="/">首页</a>
             </div>
         </section>
         <section class="post-nav">
             
-                <a class="prev" rel="prev" href="/2024/03/28/%E6%B5%B7%E6%98%8E%E6%A0%A1%E9%AA%8C%E7%A0%81%E7%9A%84%E7%94%9F%E6%88%90/">海明校验码的生成</a>
+                <a class="prev" rel="prev" href="/2024/03/28/%E6%B5%B7%E6%98%8E%E6%A0%A1%E9%AA%8C%E7%A0%81%E7%9A%84%E7%94%9F%E6%88%90/">海明码怎么算？从 11 位数据到单比特纠错</a>
             
             
-            <a class="next" rel="next" href="/2024/03/26/%E9%80%9A%E8%BF%87Workbench%E7%94%9F%E6%88%90EER%E5%9B%BE/">利用 Mysql Workbench生成EER图</a>
+            <a class="next" rel="next" href="/2024/03/26/%E9%80%9A%E8%BF%87Workbench%E7%94%9F%E6%88%90EER%E5%9B%BE/">用 MySQL Workbench 从现有数据库生成 EER 图</a>
             
         </section>
 
@@ -851,32 +488,11 @@
 
 
 </div>
-_
 
-    <div id="gitalk-container"></div>
-    <link rel="stylesheet" href="//unpkg.com/gitalk/dist/gitalk.css">
-<script src="//unpkg.com/gitalk/dist/gitalk.min.js"></script>
-<script src="//cdn.bootcss.com/blueimp-md5/2.10.0/js/md5.js"></script>
-<div id="gitalk-container"></div>
-<script type="text/javascript">
-      var gitalk = new Gitalk({
-        clientID: '0ad73a00ab86ccc5faef',
-        clientSecret: 'be1d314bda9d1fb1c6603dbfa58ec2215f865a54',
-        repo: 'Medicore01.github.io',
-        owner: 'Medicore01',
-        admin: 'Medicore01',
-        id: md5(location.pathname),      
-        labels: 'Gitalk'.split(',').filter(l => l),
-        perPage: 10,
-        pagerDirection: 'last',
-        createIssueManually: true,
-        distractionFreeMode: false
-      })
-      gitalk.render('gitalk-container')
-</script>
+<script src="/js/gallery.js"></script>
 
-            </div>
-            <footer id="footer" class="footer">
+</main>
+        <footer id="footer" class="footer">
     <div class="copyright">
         <span>© Rorschach  
             <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
@@ -899,221 +515,4 @@ _
 
     </div>
 </body>
-
-<script>
-
-!
-
-function() {
-
-function n(n, e, t) {
-
-return n.getAttribute(e) || t
-
-}
-
-function e(n) {
-
-return document.getElementsByTagName(n)
-
-}
-
-function t() {var t = e("script"),
-
-o = t.length,
-
-i = t[o - 1];
-
-return {
-
-l: o,
-
-z: n(i, "zIndex", -1), //置于主页面背后
-
-o: n(i, "opacity", .5), //线条透明度
-
-c: n(i, "color", "0,0,0"), //线条颜色
-
-n: n(i, "count", 100) //线条数量
-
-}
-
-}
-
-function o() {
-
-a = m.width = window.innerWidth ||
-
-document.documentElement.clientWidth || document.body.clientWidth,
-
-c = m.height = window.innerHeight ||
-
-document.documentElement.clientHeight || document.body.clientHeight
-
-}
-
-function i() {
-
-r.clearRect(0, 0, a, c);
-
-var n, e, t, o, m, l;
-
-s.forEach(function(i, x) {
-
-for (i.x += i.xa, i.y += i.ya, i.xa *= i.x > a || i.x < 0 ? -1 :
-
-1, i.ya *= i.y > c || i.y < 0 ? -1 : 1, r.fillRect(i.x - .5, i.y - .5, 1,
-
-1), e = x + 1; e < u.length; e++) n = u[e],
-
-null !== n.x && null !== n.y && (o = i.x - n.x, m = i.y - n.y, l
-
-= o * o + m * m, l < n.max && (n === y && l >= n.max / 2 && (i.x -= .03 * o,
-
-i.y -= .03 * m), t = (n.max - l) / n.max, r.beginPath(), r.lineWidth = t /
-
-2, r.strokeStyle = "rgba(" + d.c + "," + (t + .2) + ")", r.moveTo(i.x, i.y),
-
-r.lineTo(n.x, n.y), r.stroke()))
-
-}),
-
-x(i)
-
-}
-
-var a, c, u, m = document.createElement("canvas"),
-
-d = t(),
-
-l = "c_n" + d.l,
-
-r = m.getContext("2d"),
-
-x = window.requestAnimationFrame || window.webkitRequestAnimationFrame
-
-|| window.mozRequestAnimationFrame || window.oRequestAnimationFrame ||
-
-window.msRequestAnimationFrame ||
-
-function(n) {
-
-window.setTimeout(n, 1e3 / 45)
-
-},
-
-w = Math.random,
-
-y = {
-
-x: null,
-
-y: null,
-
-max: 2e4
-
-};
-
-m.id = l,
-
-m.style.cssText = "position:fixed;top:0;left:0;z-index:" + d.z +
-
-";opacity:" + d.o,
-
-e("body")[0].appendChild(m),
-
-o(),
-
-window.onresize = o,
-
-window.onmousemove = function(n) {
-
-n = n || window.event,
-
-y.x = n.clientX,
-
-y.y = n.clientY},
-
-window.onmouseout = function() {
-
-y.x = null,
-
-y.y = null
-
-};
-
-for (var s = [], f = 0; d.n > f; f++) {
-
-var h = w() * a,
-
-g = w() * c,
-
-v = 2 * w() - 1,
-
-p = 2 * w() - 1;
-
-s.push({
-
-x: h,
-
-y: g,
-
-xa: v,
-
-ya: p,
-
-max: 6e3
-
-})
-
-}
-
-u = s.concat([y]),
-
-setTimeout(function() {
-
-i()
-
-},
-
-100)
-
-} ();
-
-</script>
-<script src="https://cdn.bootcss.com/jquery/3.2.1/jquery.js"></script>
-    <script> function snow() { 
-        //1、定义一片雪花模板 
-        var flake = $("<div>").css({ "position": "absolute", "z-index":"-1", "color": "#00F" }).html("🍁"); 
-        //获取页面的宽度，利用这个数来算出，雪花开始时left的值 
-        var documentWidth = $(document).width(); 
-        //获取页面的高度 相当于雪花下落结束时Y轴的位置 
-        var documentHieght = $(document).height(); 
-        //定义生成一片雪花的毫秒数 
-        var millisec = 500; 
-        //2、设置第一个定时器，周期性定时器，每隔一段时间（millisec）生成一片雪花； 
-        setInterval(function() { 
-            //随机生成雪花下落 开始 时left的值，相当于开始时X轴的位置 
-            var startLeft = Math.random() * documentWidth; 
-            //随机生成雪花下落 结束 时left的值，相当于结束时X轴的位置 
-            var endLeft = Math.random() * documentWidth; 
-            //随机生成雪花大小 
-            var flakeSize = 20 + 20 * Math.random(); 
-            //随机生成雪花下落持续时间 
-            var durationTime = 7000 + 7000 * Math.random(); 
-            //随机生成雪花下落 开始 时的透明度 
-            var startOpacity = 0.7 + 0.3 * Math.random(); 
-            //随机生成雪花下落 结束 时的透明度 
-            var endOpacity = 0.2 + 0.2 * Math.random(); 
-            //3、克隆一个雪花模板,定义雪花的初始样式，拼接到页面中 
-            flake.clone().appendTo($("body")).css({ "left": startLeft, "opacity": startOpacity, "font-size": flakeSize, "top": "-25px", }).animate({ 
-                //执行动画 
-                "left": endLeft, "opacity": endOpacity, "top": documentHieght }, durationTime, function() { 
-                    //4、当雪花落下后，删除雪花。 
-                    $(this).remove(); 
-            });
-        }, millisec); 
-    }; 
-    snow(); 
-</script>
 </html>
