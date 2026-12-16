@@ -6,17 +6,17 @@
                 <% for (var i in theme.nav){ %>
                     <a class="menu-item" href="<%- url_for(theme.nav[i]) %>"><%= i %></a>
                 <% } %>
-                
+
                 <!-- Search Box -->
                 <div class="search-container">
-                    <div class="search-icon" id="search-toggle">🔍</div>
+                    <button type="button" aria-label="搜索文章" class="search-icon" id="search-toggle">🔍</button>
                     <div class="search-box" id="search-box">
-                        <input type="text" id="search-input" placeholder="搜索文章...">
+                        <input type="text" id="search-input" aria-label="搜索文章" placeholder="搜索标题、标签或正文">
                         <div id="search-results"></div>
                     </div>
                 </div>
-                
-                <input id="switch_default" type="checkbox" class="switch_default">
+
+                <input id="switch_default" aria-label="深色模式" type="checkbox" class="switch_default">
                 <label for="switch_default" class="toggleBtn"></label>
             </div>
         </div>
@@ -27,20 +27,20 @@
         <div class="container">
             <div class="navbar-header">
                 <div>
-                    <a href="<%- config.root %>"><%= theme.navname %></a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                    <a href="<%- config.root %>"><%= theme.navname %></a><button type="button" id="mobile-toggle-theme">· 浅色</button>
                 </div>
-                <div class="menu-toggle" onclick="mobileBtn()">&#9776; Menu</div>
+                <div class="menu-toggle" onclick="mobileBtn()">&#9776; 菜单</div>
             </div>
             <div class="menu" id="mobile-menu">
                 <% for (var i in theme.nav){ %>
                     <a class="menu-item" href="<%- url_for(theme.nav[i]) %>"><%= i %></a>
                 <% } %>
-                
+
                 <!-- Mobile Search Box -->
                 <div class="search-container mobile-search">
-                    <div class="search-icon" id="mobile-search-toggle">🔍 搜索</div>
+                    <button type="button" aria-label="搜索文章" class="search-icon" id="mobile-search-toggle">🔍 搜索</button>
                     <div class="search-box mobile-search-box" id="mobile-search-box">
-                        <input type="text" id="mobile-search-input" placeholder="搜索文章...">
+                        <input type="text" id="mobile-search-input" aria-label="搜索文章" placeholder="搜索标题、标签或正文">
                         <div id="mobile-search-results"></div>
                     </div>
                 </div>
@@ -61,207 +61,4 @@
             mobileMenu.classList.add("active")
         }
     }
-
-    // Search functionality
-    document.addEventListener('DOMContentLoaded', function() {
-        const searchToggle = document.getElementById('search-toggle');
-        const searchBox = document.getElementById('search-box');
-        const searchInput = document.getElementById('search-input');
-        const searchResults = document.getElementById('search-results');
-        
-        // Mobile search elements
-        const mobileSearchToggle = document.getElementById('mobile-search-toggle');
-        const mobileSearchBox = document.getElementById('mobile-search-box');
-        const mobileSearchInput = document.getElementById('mobile-search-input');
-        const mobileSearchResults = document.getElementById('mobile-search-results');
-        
-        let searchData = [];
-
-        // Toggle desktop search box
-        searchToggle.addEventListener('click', function(e) {
-            e.stopPropagation();
-            searchBox.classList.toggle('active');
-            if (searchBox.classList.contains('active')) {
-                searchInput.focus();
-                loadSearchData();
-            }
-        });
-
-        // Toggle mobile search box
-        if (mobileSearchToggle) {
-            mobileSearchToggle.addEventListener('click', function(e) {
-                e.stopPropagation();
-                mobileSearchBox.classList.toggle('active');
-                if (mobileSearchBox.classList.contains('active')) {
-                    mobileSearchInput.focus();
-                    loadSearchData();
-                }
-            });
-        }
-
-        // Close search boxes when clicking outside
-        document.addEventListener('click', function(e) {
-            // Close desktop search
-            if (!searchBox.contains(e.target) && e.target !== searchToggle) {
-                searchBox.classList.remove('active');
-            }
-            
-            // Close mobile search
-            if (mobileSearchBox && !mobileSearchBox.contains(e.target) && e.target !== mobileSearchToggle) {
-                mobileSearchBox.classList.remove('active');
-            }
-        });
-
-        // Load search data from search.xml
-        function loadSearchData() {
-            if (searchData.length > 0) return;
-
-            fetch('/search.xml')
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Network response was not ok');
-                    }
-                    return response.text();
-                })
-                .then(str => {
-                    // Handle potential encoding issues
-                    const decodedStr = decodeHTMLEntities(str);
-                    const parser = new DOMParser();
-                    const xml = parser.parseFromString(decodedStr, "application/xml");
-                    
-                    // Check for XML parsing errors
-                    const parseError = xml.getElementsByTagName("parsererror")[0];
-                    if (parseError) {
-                        throw new Error('XML parsing error: ' + parseError.textContent);
-                    }
-                    
-                    const items = xml.getElementsByTagName('entry');
-                    
-                    if (items.length === 0) {
-                        console.warn('No entries found in search.xml');
-                        return;
-                    }
-                    
-                    searchData = Array.from(items).map(item => {
-                        const title = item.getElementsByTagName('title')[0]?.textContent || '';
-                        const link = item.getElementsByTagName('link')[0]?.getAttribute('href') || 
-                                   item.getElementsByTagName('url')[0]?.textContent || '';
-                        const content = item.getElementsByTagName('content')[0]?.textContent || '';
-                        
-                        return {
-                            title: title,
-                            link: link,
-                            content: content
-                        };
-                    });
-                    
-                    console.log('Search data loaded successfully:', searchData.length, 'items');
-                })
-                .catch(error => {
-                    console.error('Error loading search data:', error);
-                    searchResults.innerHTML = '<div class="no-results">搜索数据加载失败</div>';
-                });
-        }
-
-        // Helper function to decode HTML entities
-        function decodeHTMLEntities(text) {
-            const textArea = document.createElement('textarea');
-            textArea.innerHTML = text;
-            return textArea.value;
-        }
-
-        // Perform desktop search
-        searchInput.addEventListener('input', function() {
-            const query = this.value.trim().toLowerCase();
-            
-            if (query.length === 0) {
-                searchResults.innerHTML = '';
-                return;
-            }
-
-            const results = searchData.filter(item => {
-                return item.title.toLowerCase().includes(query) || 
-                       item.content.toLowerCase().includes(query);
-            });
-
-            displayResults(results, query, searchResults);
-        });
-
-        // Perform mobile search
-        if (mobileSearchInput) {
-            mobileSearchInput.addEventListener('input', function() {
-                const query = this.value.trim().toLowerCase();
-                
-                if (query.length === 0) {
-                    mobileSearchResults.innerHTML = '';
-                    return;
-                }
-
-                const results = searchData.filter(item => {
-                    return item.title.toLowerCase().includes(query) || 
-                           item.content.toLowerCase().includes(query);
-                });
-
-                displayResults(results, query, mobileSearchResults);
-            });
-        }
-
-        // Display search results
-        function displayResults(results, query, resultsContainer) {
-            if (results.length === 0) {
-                resultsContainer.innerHTML = '<div class="no-results">没有找到相关文章</div>';
-                return;
-            }
-
-            const resultsHtml = results.map(item => {
-                const title = highlightText(item.title, query);
-                const excerpt = getExcerpt(item.content, query);
-                
-                return `
-                    <div class="search-result-item" onclick="window.location.href='${item.link}'">
-                        <div class="search-result-title">${title}</div>
-                        <div class="search-result-excerpt">${excerpt}</div>
-                    </div>
-                `;
-            }).join('');
-
-            resultsContainer.innerHTML = resultsHtml;
-        }
-
-        // Highlight matching text
-        function highlightText(text, query) {
-            if (!query) return text;
-            const regex = new RegExp(`(${query})`, 'gi');
-            return text.replace(regex, '<mark>$1</mark>');
-        }
-
-        // Get excerpt with highlighted query
-        function getExcerpt(content, query) {
-            const plainText = content.replace(/<[^>]*>/g, '');
-            const index = plainText.toLowerCase().indexOf(query);
-            
-            if (index === -1) {
-                return plainText.substring(0, 100) + '...';
-            }
-
-            const start = Math.max(0, index - 30);
-            const end = Math.min(plainText.length, index + query.length + 70);
-            let excerpt = plainText.substring(start, end);
-            
-            if (start > 0) excerpt = '...' + excerpt;
-            if (end < plainText.length) excerpt = excerpt + '...';
-            
-            return highlightText(excerpt, query);
-        }
-
-        // Handle Enter key to navigate to first result
-        searchInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') {
-                const firstResult = searchResults.querySelector('.search-result-item');
-                if (firstResult) {
-                    firstResult.click();
-                }
-            }
-        });
-    });
 </script>

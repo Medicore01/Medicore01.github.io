@@ -1,16 +1,10 @@
-<div class="post-wrap archive">
-    <% var last_year = ''; %>
-    <% page.posts.each(function (post) { %>
-        <% var cur_year = post.date.year(); %>
-
-        <% if(last_year !== cur_year){ %>
-            <h3><%- cur_year %></h3>
-        <% last_year = cur_year; } %>
-
-        <article class="archive-item">
-            <a class="archive-item-link" href="<%- url_for(post.path) %>"><%= post.title %></a>
-            <span class="archive-item-date"><%- date(post.date, theme.date_format) %></span>
-        </article>
+<div class="post-wrap directory">
+    <% let year = null; %>
+    <% page.posts.each(post => { %>
+        <% if (year !== post.date.year()) { year = post.date.year(); %>
+            <h2><%= year %></h2>
+        <% } %>
+        <%- partial('_partial/entry', {entry: post, summary: true}) %>
     <% }) %>
     <%- partial('_partial/paginator') %>
 </div>

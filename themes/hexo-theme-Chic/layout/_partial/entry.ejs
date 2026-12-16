@@ -1,0 +1,7 @@
+<article class="entry">
+    <time datetime="<%= date(entry.date, 'YYYY-MM-DD') %>"><%= date(entry.date, summary ? 'MM-DD' : 'YYYY-MM-DD') %></time>
+    <div>
+        <a href="<%- url_for(entry.path) %>"><%= entry.title %></a>
+        <% if (summary && entry.description) { %><p><%= entry.description %></p><% } %>
+    </div>
+</article>
