@@ -1,13 +1,15 @@
 ---
-title: 关于Visual Studio
+title: 关于 Visual Studio
 date: 2023-10-13 18:38:34
-tags: c/c++
-category: 小记
+tags:
+  - C/C++
+categories:
+  - 小记
 ---
 
-最近在使用 Visual Studio 进行 c++ 程序的书写时发现了有部分细节需要手动进行改变，能够提高做题或者从其他地方复制代码进行运行的效率，在这里做部分总结
+最近在使用 Visual Studio 进行 C++ 程序的书写时发现了有部分细节需要手动进行改变，能够提高做题或者从其他地方复制代码进行运行的效率，在这里做部分总结
 
-1.Visual Studio 没有自带万能头(bits/stdc++.h),需要自己配置
+1. Visual Studio 没有自带万能头(bits/stdc++.h),需要自己配置
 
 - 首先需要找到头文件所在文件夹，这里可以随便先创建一个项目，以 iostream 为例：
 
@@ -19,7 +21,7 @@ category: 小记
 
 - 这时就进入了 Visual Studio 存放头文件的目录下，在此目录下新建一个名为 bits 的文件夹，在文件夹中新建一个头文件名为 stdc++.h，文件内容如下：
 
-``` c++
+```c++
 // C++ includes used for precompiling -*- C++ -*-
 
 // Copyright (C) 2003-2017 Free Software Foundation, Inc.
@@ -142,7 +144,7 @@ category: 小记
 
 保存并退出，现在就可以正常使用万能头了
 
-2.Visual Studio 认为 scanf 函数不安全，必须使用 scanf_s 替换，否则报错
+2. Visual Studio 认为 scanf 函数不安全，必须使用 scanf_s 替换，否则报错
 
 - 找到 Visual Studio 安装目录，打开名为 VC 的文件夹，点击 VCProjectItems 进入后可以找到一份名为 newc++file.cpp 的文件：
 
@@ -151,7 +153,7 @@ category: 小记
   所有新建的.c / .cpp文件都会拷贝到newc++file.cpp这个文件中，接下来在里面加入一段宏定义:
 
   ```c++
-  #define_CRT_SECURE_NO_WARNINGS 1
+  #define _CRT_SECURE_NO_WARNINGS 1
   ```
 
   ![](/image/posts/fc28abd3-f467-4b93-9e4c-00874bf9903c.webp)

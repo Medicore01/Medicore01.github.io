@@ -1,19 +1,17 @@
 ---
 title: game-time
 date: 2025-02-09 17:20:19
-tags: together
-category: 日常
+tags:
+  - together
+categories:
+  - 日常
 ---
 
 <iframe frameborder="no" border="0" marginwidth="0" marginheight="0" width=330 height=86 src="//music.163.com/outchain/player?type=2&id=1905096353&auto=1&height=66"></iframe>
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;记录和小宝一起玩游戏的时刻❤️
-
-
+记录和小宝一起玩游戏的时刻❤️
 
 ## It Takes Two
-
-
 
 - 时光就像潮水，带来了一切，又带走了一切
 
@@ -78,4 +76,3 @@ category: 日常
 ![](/image/posts/b23233f1-7a5d-4f1e-946e-b6881ee0637b.webp)
 
 ![](/image/posts/cd2122a4-06ac-4ea6-be4f-6c0a3b0bd791.webp)
-

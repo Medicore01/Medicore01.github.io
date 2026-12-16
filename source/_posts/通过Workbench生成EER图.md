@@ -1,11 +1,13 @@
 ---
-title: 利用 Mysql Workbench生成EER图
-date: 2024-3-26 14:12:00
-tags: mysql
-category: 学习总结
+title: 利用 MySQL Workbench 生成 EER 图
+date: 2024-03-26 14:12:00
+tags:
+  - MySQL
+categories:
+  - 学习总结
 ---
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EER图可以较为直观的观察设计出的表相互之间的联系，这里使用 Workbnench 来演示如何生成Mysql中设计的 database 的EER图。
+EER图可以较为直观的观察设计出的表相互之间的联系，这里使用 Workbench 来演示如何生成MySQL中设计的 database 的EER图。
 
 1. 进入 Workbench 选择 Database 下的 Reverse Engineer
 
@@ -23,4 +25,4 @@ category: 学习总结
 
 ![](/image/posts/98dc49f7-66d8-45f2-84a8-5e8c05d48384.webp)
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;原本是想找到一个能根据 Mysql 中的 database 直接生成 ER 图的工具或者方法，但是到目前为止都没有查到，只能使用 visio 等相关软件自己手动绘制，不过好在 EER 图也很直观，功能大差不差吧
+原本是想找到一个能根据 MySQL 中的 database 直接生成 ER 图的工具或者方法，但是到目前为止都没有查到，只能使用 Visio 等相关软件自己手动绘制，不过好在 EER 图也很直观，功能大差不差吧

@@ -1,21 +1,21 @@
 ---
 title: commons-io方法总结
 date: 2023-11-02 19:38:11
-tags: io
-category: 学习总结
+tags:
+  - IO
+categories:
+  - 学习总结
 ---
 
 写在之前：各种IO操作在开发过程中必不可少，如果进行手写会非常复杂繁琐，在这里对找到的相关资料进行搬运和总结，便于复习和查找
 
-
-
-# IOUtils（数据相关）
+## IOUtils（数据相关）
 
 ### 拷贝方法：
 
 copy方法有多个重载方法，满足不同的输入输出流
 
-``` java
+```java
 IOUtils.copy(InputStream input, OutputStream output)
 
 IOUtils.copy(InputStream input, OutputStream output, int bufferSize)//可指定缓冲区大小
@@ -27,8 +27,6 @@ IOUtils.copy(Reader input, Writer output)
 IOUtils.copy(Reader input, OutputStream output, String outputEncoding)//可指定输出流的编码表
 ```
 
-
-
 ### 拷贝大文件的方法：
 
 ```java
@@ -38,10 +36,6 @@ IOUtils.copyLarge(Reader input, Writer output) // 默认会用1024*4的buffer来
 
 IOUtils.copyLarge(Reader input, Writer output, char[] buffer)//可指定缓冲区大小
 ```
-
-
-
-
 
 ### 将输入流转换成字符串
 
@@ -58,10 +52,6 @@ IOUtils.toString(URI uri, String encoding)
 
 IOUtils.toString(URL url, String encoding)
 ```
-
-
-
-
 
 ### 将输入流转换成字符数组
 
@@ -81,8 +71,6 @@ IOUtils.toByteArray(Reader input, String encoding)
  
 ```
 
-
-
 ### 字符串读写
 
 ```java
@@ -101,10 +89,6 @@ IOUtils.writeLines(Collection<?> lines, String lineEnding, OutputStream output, 
 
 ```
 
-
-
-
-
 ### 从一个流中读取内容
 
 ```java
@@ -114,10 +98,6 @@ IOUtils.read(InputStream input, byte[] buffer, int offset, int length) IOUtils.r
 
 IOUtils.read(Reader input, char[] buffer, int offset, int length)
 ```
-
-
-
-
 
 ### 把数据写入到输出流中
 
@@ -139,8 +119,6 @@ IOUtils.write(String data, Writer output)
 IOUtils.write(CharSequence data, Writer output)
 ```
 
- 
-
 ### 从一个流中读取内容，如果读取的长度不够，就会抛出异常
 
 ```java
@@ -152,10 +130,6 @@ IOUtils.readFully(InputStream input, byte[] buffer, int offset, int length) IOUt
 
 IOUtils.readFully(Reader input, char[] buffer, int offset, int length)
 ```
-
-
-
-
 
 ### 比较
 
@@ -169,8 +143,6 @@ IOUtils.contentEqualsIgnoreEOL(Reader input1, Reader input2) // 比较两个流�
  
 ```
 
-
-
 ### 其他方法
 
 ```java
@@ -183,11 +155,7 @@ IOUtils.skipFully(InputStream input, long toSkip) // 如果忽略的长度大于
 IOUtils.skipFully(Reader input, long toSkip)
 ```
 
-
-
- 
-
-# FileUtils（文件/文件夹相关）
+## FileUtils（文件/文件夹相关）
 
 ### 复制文件夹
 
@@ -198,10 +166,6 @@ FileUtils.copyDirectory(File srcDir, File destDir, FileFilter filter) // 复制�
 
 FileUtils.copyDirectoryToDirectory(File srcDir, File destDir) // 以子目录的形式将文件夹复制到到另一个文件夹下
 ```
-
-
-
- 
 
 ### 复制文件
 
@@ -220,8 +184,6 @@ FileUtils.copyURLToFile(URL source, File destination, int connectionTimeout, int
 
 ```
 
-
-
 ### 把字符串写入文件
 
 ```java
@@ -230,8 +192,6 @@ FileUtils.writeStringToFile(File file, String data, String encoding)
 FileUtils.writeStringToFile(File file, String data, String encoding, boolean append)
 ```
 
-
-
 ### 把字节数组写入文件
 
 ```java
@@ -239,10 +199,6 @@ FileUtils.writeByteArrayToFile(File file, byte[] data)
 
 FileUtils.writeByteArrayToFile(File file, byte[] data, boolean append) FileUtils.writeByteArrayToFile(File file, byte[] data, int off, int len) FileUtils.writeByteArrayToFile(File file, byte[] data, int off, int len, boolean append)
 ```
-
-
-
-
 
 ### 把集合里面的内容写入文件
 
@@ -268,8 +224,6 @@ FileUtils.writeLines(File file, String encoding, Collection<?> lines, String lin
 
 ```
 
-
-
 ### 往文件里面写内容
 
 ```java
@@ -281,10 +235,6 @@ FileUtils.write(File file, CharSequence data, String encoding)
 
 FileUtils.write(File file, CharSequence data, String encoding, boolean append)
 ```
-
-
-
- 
 
 ### 文件移动
 
@@ -300,8 +250,6 @@ FileUtils.moveToDirectory(File src, File destDir, boolean createDestDir) // 移�
  
 ```
 
-
-
 ### 清空和删除文件夹
 
 ```java
@@ -314,10 +262,6 @@ FileUtils.forceDelete(File file) // 删除，会抛出异常
 FileUtils.deleteQuietly(File file) // 删除，不会抛出异常
 ```
 
-
-
- 
-
 ### 创建文件夹
 
 ```java
@@ -326,10 +270,6 @@ FileUtils.forceMkdir(File directory) // 创建文件夹(可创建多级)
 FileUtils.forceMkdirParent(File file) // 创建文件的父级目录
 ```
 
-
-
- 
-
 ### 获取文件输入/输出流
 
 ```java
@@ -337,8 +277,6 @@ FileUtils.openInputStream(File file)
 
 FileUtils.openOutputStream(File file)
 ```
-
-
 
 ### 读取文件
 
@@ -353,10 +291,6 @@ FileUtils.readLines(File file, Charset encoding) // 把文件读取成字符串�
 
 FileUtils.readLines(File file, String encoding)
 ```
-
-
-
- 
 
 ### 测试两个文件的修改时间
 
@@ -375,10 +309,6 @@ FileUtils.isFileOlder(File file, long timeMillis)
 
  
 ```
-
-
-
- 
 
 ### 文件/文件夹的迭代
 
@@ -402,10 +332,6 @@ FileUtils.listFiles(File directory, String[] extensions, boolean recursive)
 FileUtils.listFilesAndDirs(File directory, IOFileFilter fileFilter, IOFileFilter dirFilter)
 ```
 
-
-
- 
-
 ### 其他
 
 ```java
@@ -428,10 +354,7 @@ FileUtils.touch(File file) // 创建文件
 FileUtils.contentEquals(File file1, File file2) // 比较两个文件内容是否相同
 ```
 
-
-
-
-# FilenameUtils（文件名/后缀名相关）
+## FilenameUtils（文件名/后缀名相关）
 
 ```java
 FilenameUtils.concat(String basePath, String fullFilenameToAdd) // 合并目录和文件名为文件全路径
@@ -472,4 +395,3 @@ FilenameUtils.isExtension(String filename, String extension) // 判断文件扩�
 
 FilenameUtils.wildcardMatch(String filename, String wildcardMatcher) // 判断文件扩展名是否和指定规则匹配	
 ```
-
