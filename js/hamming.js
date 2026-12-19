@@ -1,4 +1,4 @@
-(() => {
+document.addEventListener('blog:page', () => {
   const demo = document.getElementById('hamming-demo');
   if (!demo) return;
   const original = '011100101011000';
@@ -41,4 +41,4 @@
   demo.append(caption, strip, status);
   render(6);
   demo.hidden = false;
-})();
+});

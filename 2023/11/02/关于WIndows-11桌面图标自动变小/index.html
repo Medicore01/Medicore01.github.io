@@ -1,7 +1,7 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
+<head><meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport"
       content="width=device-width, initial-scale=1.0">
 <meta http-equiv="X-UA-Compatible" content="ie=edge">
@@ -25,20 +25,34 @@
 
     <!-- stylesheets list from _config.yml -->
     
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/notes.css">
+    
+    <link rel="stylesheet" href="/css/player.css">
     
     <link rel="stylesheet" href="/css/reading.css">
+    
+    <link rel="stylesheet" href="/css/desk.css">
+    
+    <link rel="stylesheet" href="/css/watch.css">
     
 
 
 
     <!-- scripts list from _config.yml -->
     
-    <script src="/js/script.js"></script>
+    <script defer src="/js/hamming.js"></script>
     
-    <script src="/js/search.js"></script>
+    <script defer src="/js/gallery.js"></script>
     
-    <script src="/js/tocbot.min.js"></script>
+    <script defer src="/js/search.js"></script>
+    
+    <script defer src="/js/radio.js"></script>
+    
+    <script defer src="/js/desk.js"></script>
+    
+    <script defer src="/js/watch.js"></script>
+    
+    <script defer src="/js/script.js"></script>
     
 
 
@@ -48,172 +62,62 @@
         
     
 
-
 <meta name="generator" content="Hexo 6.3.0">
 <style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
 </head>
 <body>
-    <script>
-        try {
-            document.body.classList.toggle('dark-theme', localStorage.getItem('theme') === 'dark');
-        } catch {}
-    </script>
-    <div class="wrapper">
-        <header>
-    <nav class="navbar">
-        <div class="container">
-            <div class="navbar-header header-logo"><a href="/">Rorschach&#39;s Blog</a></div>
-            <div class="menu navbar-right">
-                
-                    <a class="menu-item" href="/archives">🐳文章</a>
-                
-                    <a class="menu-item" href="/category">🐝分类</a>
-                
-                    <a class="menu-item" href="/tag">🐸标签</a>
-                
-                    <a class="menu-item" href="/about">🦀关于</a>
-                
-
-                <!-- Search Box -->
-                <div class="search-container">
-                    <button type="button" aria-label="搜索文章" class="search-icon" id="search-toggle">🔍</button>
-                    <div class="search-box" id="search-box">
-                        <input type="text" id="search-input" aria-label="搜索文章" placeholder="搜索标题、标签或正文">
-                        <div id="search-results"></div>
-                    </div>
-                </div>
-
-                <input id="switch_default" aria-label="深色模式" type="checkbox" class="switch_default">
-                <label for="switch_default" class="toggleBtn"></label>
-            </div>
-        </div>
-    </nav>
-
+<script>try { document.body.classList.toggle('dark-theme', localStorage.getItem('theme') === 'dark'); } catch {}</script>
+<div class="shell">
+  <aside class="rail">
+  <nav aria-label="主要导航">
     
-    <nav class="navbar-mobile" id="nav-mobile">
-        <div class="container">
-            <div class="navbar-header">
-                <div>
-                    <a href="/">Rorschach&#39;s Blog</a><button type="button" id="mobile-toggle-theme">· 浅色</button>
-                </div>
-                <div class="menu-toggle" onclick="mobileBtn()">&#9776; 菜单</div>
-            </div>
-            <div class="menu" id="mobile-menu">
-                
-                    <a class="menu-item" href="/archives">🐳文章</a>
-                
-                    <a class="menu-item" href="/category">🐝分类</a>
-                
-                    <a class="menu-item" href="/tag">🐸标签</a>
-                
-                    <a class="menu-item" href="/about">🦀关于</a>
-                
-
-                <!-- Mobile Search Box -->
-                <div class="search-container mobile-search">
-                    <button type="button" aria-label="搜索文章" class="search-icon" id="mobile-search-toggle">🔍 搜索</button>
-                    <div class="search-box mobile-search-box" id="mobile-search-box">
-                        <input type="text" id="mobile-search-input" aria-label="搜索文章" placeholder="搜索标题、标签或正文">
-                        <div id="mobile-search-results"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-</header>
-<script>
-    var mobileBtn = function f() {
-        var toggleMenu = document.getElementsByClassName("menu-toggle")[0];
-        var mobileMenu = document.getElementById("mobile-menu");
-        if(toggleMenu.classList.contains("active")){
-           toggleMenu.classList.remove("active")
-            mobileMenu.classList.remove("active")
-        }else{
-            toggleMenu.classList.add("active")
-            mobileMenu.classList.add("active")
-        }
-    }
-</script>
-
-        <main class="main"><div class="container">
+      <a data-nav="home" aria-label="首页" href="/"><svg class="ico i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg><span>首页</span></a>
     
+      <a data-nav="news" aria-label="国际新闻" href="/news/"><svg class="ico i-news" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c6 5 6 15 0 20-6-5-6-15 0-20Z"/></svg><span>国际新闻</span></a>
     
-        <div class="post-toc">
-    <div class="tocbot-list">
-    </div>
-    <div class="tocbot-list-menu">
-        <a class="tocbot-toc-expand" onclick="expand_toc()">展开全部</a>
-        <a onclick="go_top()">回到顶部</a>
-        <a onclick="go_bottom()">跳到底部</a>
-    </div>
-</div>
-
-<script>
-    var tocbot_timer;
-    var DEPTH_MAX = 6; // 为 6 时展开所有
-    var tocbot_default_config = {
-        tocSelector: '.tocbot-list',
-        contentSelector: '.post-content',
-        headingSelector: 'h1, h2, h3, h4, h5',
-        orderedList: false,
-        scrollSmooth: true,
-        onClick: extend_click,
-    };
-
-    function extend_click() {
-        clearTimeout(tocbot_timer);
-        tocbot_timer = setTimeout(function() {
-            tocbot.refresh(obj_merge(tocbot_default_config, {
-                hasInnerContainers: true
-            }));
-        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
-    }
-
-    document.ready(function() {
-        tocbot.init(obj_merge(tocbot_default_config, {
-            collapseDepth: 1
-        }));
-    });
-
-    function expand_toc() {
-        var b = document.querySelector('.tocbot-toc-expand');
-        var expanded = b.getAttribute('data-expanded');
-        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
-        tocbot.refresh(obj_merge(tocbot_default_config, {
-            collapseDepth: expanded ? 1 : DEPTH_MAX
-        }));
-        b.innerText = expanded ? '展开全部' : '折叠目录';
-    }
-
-    function go_top() {
-        window.scrollTo(0, 0);
-    }
-
-    function go_bottom() {
-        window.scrollTo(0, document.body.scrollHeight);
-    }
-
-    function obj_merge(target, source) {
-        for (var item in source) {
-            if (source.hasOwnProperty(item)) {
-                target[item] = source[item];
-            }
-        }
-        return target;
-    }
-</script>
-
+      <a data-nav="markets" aria-label="金融市场" href="/markets/"><svg class="ico i-markets" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v17h18M6 14l5-6 4 4 6-8m-5 0h5v5"/></svg><span>金融市场</span></a>
     
-
+      <a data-nav="archive" aria-label="归档" href="/archives/"><svg class="ico i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></svg><span>归档</span></a>
     
+      <a data-nav="topics" aria-label="分类" href="/category/"><svg class="ico i-topics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>分类</span></a>
+    
+      <a data-nav="tag" aria-label="标签" href="/tag/"><svg class="ico i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h15M4 15h15M10 3 7 21M17 3l-3 18"/></svg><span>标签</span></a>
+    
+    <button data-radio aria-label="音乐"><svg class="ico i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17V6l12-3v11M9 9l12-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Zm12-3a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Z"/></svg><span>音乐</span></button>
+    
+    <button id="more-nav" aria-label="更多导航" aria-haspopup="dialog"><svg class="ico i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.2m6.8 0h.2m6.8 0h.2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/></svg></button>
+    <button data-theme aria-label="切换明暗"><svg class="ico i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z"/></svg><svg class="ico i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg><span>外观</span></button>
+  </nav>
+  <a class="rail-user" href="/"><img src="/image/avatar.webp" alt="Rorschach"><span><b>Rorschach</b><small>@Medicore01</small></span></a>
+</aside>
+
+<dialog id="sections" aria-label="更多导航">
+  <div class="row"><h2>浏览博客</h2><button data-close aria-label="关闭"><svg class="ico i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  
+    <a href="/archives/"><svg class="ico i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></svg>归档<svg class="ico i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  
+    <a href="/category/"><svg class="ico i-topics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>分类<svg class="ico i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  
+    <a href="/tag/"><svg class="ico i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h15M4 15h15M10 3 7 21M17 3l-3 18"/></svg>标签<svg class="ico i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  
+</dialog>
+
+  <main id="page" tabindex="-1">
+    <header class="topbar">
+      <a href="/archives/" data-back aria-label="返回归档"><svg class="ico i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
+      <div><strong>文章</strong>
+      </div>
+      <button data-search aria-label="搜索"><svg class="ico i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg></button>
+      <button class="small-theme" data-theme aria-label="切换明暗"><svg class="ico i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z"/></svg><svg class="ico i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg></button>
+    </header>
+    <div class="container">
     <article class="post-wrap">
         <header class="post-header">
             <h1 class="post-title">Windows 11 桌面图标突然变小怎么办</h1>
             
                 <div class="post-meta">
                     
-                        <a rel="author" href="/about/">Rorschach</a>
+                        <a rel="author" href="/">Rorschach</a>
                     
                     
                         <time datetime="2023-11-02">发布于 2023-11-02</time>
@@ -288,29 +192,110 @@
 </div>
 
 
-
-</main>
-        <footer id="footer" class="footer">
-    <div class="copyright">
-        <span>© Rorschach  
-            <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
-
-
-
-
-<span class="site-pv">
-
- | 总访问量:
-
- <i class="busuanzi-value" id="busuanzi_value_site_pv"></i>
-
-</span>
-
+    <footer class="page-end"><a href="/">Rorschach</a> · <a href="/archives/">全部文章</a> · <a href="#page">回到顶部 ↑</a></footer>
+  </main>
+  <aside class="side">
+  <button data-search class="search-pill"><svg class="ico i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg>搜索文章 <kbd>/</kbd></button>
+  <section id="radio" class="panel" aria-label="音乐播放器" data-songs="[{&#34;title&#34;:&#34;Anchor&#34;,&#34;artist&#34;:&#34;Novo Amor&#34;,&#34;url&#34;:&#34;/audio/selection/anchor.mp3&#34;,&#34;cover&#34;:&#34;/audio/selection/anchor.jpg&#34;,&#34;duration&#34;:258},{&#34;title&#34;:&#34;I Miss You&#34;,&#34;artist&#34;:&#34;Czarina&#34;,&#34;url&#34;:&#34;/audio/selection/i-miss-you.mp3&#34;,&#34;cover&#34;:&#34;/audio/selection/i-miss-you.jpg&#34;,&#34;duration&#34;:229},{&#34;title&#34;:&#34;Shelter (Piano version)&#34;,&#34;artist&#34;:&#34;Porter Robinson &amp; Madeon&#34;,&#34;url&#34;:&#34;/audio/selection/shelter-piano-version.mp3&#34;,&#34;cover&#34;:&#34;/audio/selection/shelter-piano-version.jpg&#34;,&#34;duration&#34;:202},{&#34;title&#34;:&#34;Slow Motion&#34;,&#34;artist&#34;:&#34;Marshmello &amp; Jonas Brothers&#34;,&#34;url&#34;:&#34;/audio/selection/slow-motion.mp3&#34;,&#34;cover&#34;:&#34;/audio/selection/slow-motion.jpg&#34;,&#34;duration&#34;:152},{&#34;title&#34;:&#34;Somebody New&#34;,&#34;artist&#34;:&#34;Faustix &amp; Alexander Oscar&#34;,&#34;url&#34;:&#34;/audio/selection/somebody-new.mp3&#34;,&#34;cover&#34;:&#34;/audio/selection/somebody-new.jpg&#34;,&#34;duration&#34;:190},{&#34;title&#34;:&#34;That&#39;s What I Like&#34;,&#34;artist&#34;:&#34;Bruno Mars&#34;,&#34;url&#34;:&#34;/audio/selection/thats-what-i-like.mp3&#34;,&#34;cover&#34;:&#34;/audio/selection/thats-what-i-like.jpg&#34;,&#34;duration&#34;:207},{&#34;title&#34;:&#34;ten&#34;,&#34;artist&#34;:&#34;Fred again.. &amp; Jozzy&#34;,&#34;url&#34;:&#34;/audio/selection/ten.mp3&#34;,&#34;cover&#34;:&#34;/audio/selection/ten.jpg&#34;,&#34;duration&#34;:182}]">
+    <div class="player-bar">
+      <span class="artwork" aria-hidden="true">
+        <svg class="ico i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17V6l12-3v11M9 9l12-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Zm12-3a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Z"/></svg><img id="cover" width="42" height="42" alt="" hidden>
+        <span class="levels"><i></i><i></i><i></i></span>
+      </span>
+      <div class="song-info" aria-live="polite"><b id="track"></b><small id="artist"></small></div>
+      <button id="previous" aria-label="上一首" title="上一首"><svg class="ico i-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5 9 12l10 7ZM5 5v14"/></svg></button>
+      <button id="start" aria-label="播放">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path class="i-play" d="M5 3.9a1 1 0 0 1 1.52-.85l10 6.1a1 1 0 0 1 0 1.7l-10 6.1A1 1 0 0 1 5 16.1Z"/>
+          <g class="i-pause"><rect x="4" y="3" width="4" height="14" rx="1.2"/><rect x="12" y="3" width="4" height="14" rx="1.2"/></g>
+        </svg>
+      </button>
+      <button id="next" aria-label="下一首" title="下一首"><svg class="ico i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 7-10 7ZM19 5v14"/></svg></button>
+      <button id="queue" aria-label="播放列表和设置" title="播放列表和设置" aria-expanded="false" aria-controls="queue-panel">
+        <svg class="ico i-queue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 5h18M3 12h9M3 19h9"/><path d="M17 10l5 4-5 4Z" fill="currentColor"/>
+        </svg>
+      </button>
+      <button id="stop" aria-label="停止并关闭音乐" title="停止并关闭音乐"><svg class="ico i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="timeline">
+      <span id="elapsed">0:00</span>
+      <input type="range" id="seek" min="0" max="1" value="0" step="0.1" aria-label="播放进度" disabled>
+      <span id="length"></span>
+    </div>
+    <div id="screen" hidden></div>
+    <div id="queue-panel" hidden>
+      <div class="player-tools">
+        <span id="number" aria-hidden="true"></span>
+        <a id="original" target="_blank" rel="noopener noreferrer" aria-label="打开原站" title="打开原站" hidden><svg class="ico i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <button id="random" aria-pressed="false" aria-label="随机播放" title="随机播放"><svg class="ico i-shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-1 4-3m4-6c1-2 3-3 4-3h3m-3-3 3 3-3 3"/></svg></button>
+        <button id="repeat" aria-pressed="false" aria-label="单曲循环" title="单曲循环"><svg class="ico i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 2l4 4-4 4M4 12V9a3 3 0 0 1 3-3h13M8 22l-4-4 4-4M20 12v3a3 3 0 0 1-3 3H4"/>
+        </svg></button>
+        <button id="import" aria-label="添加音乐" title="添加音乐"><svg class="ico i-add" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></button>
+      </div>
+      <div id="tracks"></div>
+    </div>
+    <div id="alternative" hidden>
+      <span>网易云限制播放？</span><button id="direct-song">切回直放</button>
+    </div>
+    <div id="audio-credit" hidden></div>
+    <div id="warning" role="status"></div>
+  </section>
   
-           </span>
-    </div>
-</footer>
+  <section class="panel bulletin" data-sources="[{&#34;key&#34;:&#34;bbc&#34;,&#34;name&#34;:&#34;BBC 中文&#34;,&#34;site&#34;:&#34;https://www.bbc.com/zhongwen/simp&#34;,&#34;rss&#34;:&#34;https://www.bbc.com/zhongwen/simp/index.xml&#34;,&#34;domains&#34;:[&#34;bbc.com&#34;,&#34;bbc.co.uk&#34;]},{&#34;key&#34;:&#34;voa&#34;,&#34;name&#34;:&#34;美国之音&#34;,&#34;site&#34;:&#34;https://www.voachinese.com/&#34;,&#34;rss&#34;:&#34;https://www.voachinese.com/api/zm_yql-vomx-tpeybti&#34;,&#34;domains&#34;:[&#34;voachinese.com&#34;]},{&#34;key&#34;:&#34;un&#34;,&#34;name&#34;:&#34;联合国新闻&#34;,&#34;site&#34;:&#34;https://news.un.org/zh/&#34;,&#34;rss&#34;:&#34;https://news.un.org/feed/subscribe/zh/news/all/rss.xml&#34;,&#34;domains&#34;:[&#34;news.un.org&#34;]}]">
+    <a class="desk-link" href="/news/"><svg class="ico i-news" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c6 5 6 15 0 20-6-5-6-15 0-20Z"/></svg>国际新闻<svg class="ico i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    <div id="brief"></div>
+    <a class="desk-link" href="/markets/"><svg class="ico i-markets" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v17h18M6 14l5-6 4 4 6-8m-5 0h5v5"/></svg>金融市场<svg class="ico i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  </section>
+  <section class="panel side-tags"><h2>常读标签</h2><div class="hashtags"><a href="/tags/Java/">#Java</a><a href="/tags/Spring-Boot/">#Spring Boot</a><a href="/tags/%E6%91%84%E5%BD%B1/">#摄影</a><a href="/tags/MySQL/">#MySQL</a><a href="/tags/%E8%82%A1%E7%A5%A8/">#股票</a><a href="/tags/%E4%BA%A4%E6%98%93%E7%BA%AA%E5%BE%8B/">#交易纪律</a></div></section>
+  <small class="credit">© Rorschach · Built with Hexo</small>
+</aside>
+<dialog id="add-music" aria-label="添加音乐">
+ <div class="row"><h2>添加音乐</h2><button data-close aria-label="关闭"><svg class="ico i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+ <form id="add-song">
+   <label>网易云单曲、歌单或音频直链<input type="text" inputmode="url" required id="song-url" placeholder="https://music.163.com/song?id=…"></label>
+   <label>显示名称（可选）<input id="song-name" maxlength="70" placeholder="歌曲名或歌单名"></label>
+   <p>可粘贴含歌曲或歌单 ID 的网易云分享文字，也支持 HTTPS 音频直链。链接只保存在本浏览器。</p>
+   <p>部分歌曲受版权或登录限制，无法在站内播放。</p>
+   <p id="form-error" role="alert"></p>
+   <button class="solid" type="submit">加入并播放</button>
+ </form>
+ <div class="local">
+   <button id="pick-files">选择音频</button>
+   <input type="file" id="files" multiple accept="audio/*,.flac,.mp3" hidden>
+   <button id="pick-folder" hidden>从文件夹挑歌</button>
+   <input type="file" id="music-folder" webkitdirectory multiple hidden>
+ </div>
+ <p>本地音频只在本页播放，不会上传。刷新后需重新选择。</p>
+ <section id="local-picker" aria-label="从文件夹挑歌" hidden>
+   <input id="local-search" type="search" aria-label="搜索本地音乐" placeholder="搜歌名、歌手或文件夹">
+   <div class="local-tools">
+     <span id="local-count" role="status"></span>
+     <button id="local-copy" disabled>复制已选歌单</button>
+   </div>
+   <textarea id="local-names" readonly aria-label="已选歌单，复制文本即可" hidden></textarea>
+   <div id="local-list"></div>
+   <small id="preview-name" hidden></small>
+   <button class="solid" id="local-add" disabled>加入并播放</button>
+   <button id="local-back">返回添加链接</button>
+ </section>
+</dialog>
 
-    </div>
+<dialog id="news-detail" aria-labelledby="news-title">
+  <div class="row"><h2>国际新闻</h2><button data-close aria-label="关闭新闻"><svg class="ico i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <small></small>
+  <h3 id="news-title"></h3>
+  <p></p>
+  <a target="_blank" rel="noopener noreferrer">阅读原文 ↗</a>
+</dialog>
+
+</div>
+<dialog id="find" aria-label="搜索文章">
+ <div class="search-container">
+  <div class="search-box"><input type="search" aria-label="搜索文章" placeholder="搜索标题、标签或正文" autofocus><div id="search-results"></div></div>
+  <button class="close" data-close aria-label="关闭"><svg class="ico i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+ </div>
+</dialog>
 </body>
 </html>
