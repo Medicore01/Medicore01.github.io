@@ -1,18 +1,28 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="<%= config.language %>">
-<head>
-    <%- partial('_partial/head') %>
-</head>
+<head><%- partial('_partial/head') %></head>
 <body>
-    <script>
-        try {
-            document.body.classList.toggle('dark-theme', localStorage.getItem('theme') === 'dark');
-        } catch {}
-    </script>
-    <div class="wrapper">
-        <%- partial('_partial/header') %>
-        <main class="main"><%- body %></main>
-        <%- partial('_partial/footer') %>
-    </div>
+<script>try { document.body.classList.toggle('dark-theme', localStorage.getItem('theme') === 'dark'); } catch {}</script>
+<div class="shell">
+  <%- partial('_partial/header') %>
+  <main id="page" tabindex="-1">
+    <header class="topbar">
+      <% if(!is_home()){ %><a href="/archives/" data-back aria-label="返回归档"><%- icon('back') %></a><% } %>
+      <div><strong><%= is_home()?theme.nickname:is_post()?'文章':is_archive()?'文章归档':is_category()?'分类':is_tag()?'标签':page.title %></strong>
+      <% if(is_home()){ %><small><%= site.posts.length %> 篇文章</small><% } %></div>
+      <button data-search aria-label="搜索"><%- icon('search') %></button>
+      <button class="small-theme" data-theme aria-label="切换明暗"><%- icon('moon') %><%- icon('sun') %></button>
+    </header>
+    <%- body %>
+    <footer class="page-end"><a href="/">Rorschach</a> · <a href="/archives/">全部文章</a> · <a href="#page">回到顶部 ↑</a></footer>
+  </main>
+  <%- partial('_partial/media') %>
+</div>
+<dialog id="find" aria-label="搜索文章">
+ <div class="search-container">
+  <div class="search-box"><input type="search" aria-label="搜索文章" placeholder="搜索标题、标签或正文" autofocus><div id="search-results"></div></div>
+  <button class="close" data-close aria-label="关闭"><%- icon('close') %></button>
+ </div>
+</dialog>
 </body>
 </html>

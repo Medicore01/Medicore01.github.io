@@ -10,8 +10,6 @@ tags:
   - 游戏
 ---
 
-<iframe title="网易云音乐 · 点击播放" loading="lazy" width="330" height="86" src="https://music.163.com/outchain/player?type=2&amp;id=1905096353&amp;auto=0&amp;height=66"></iframe>
-
 记录和小宝一起玩《双人成行》（It Takes Two）的时刻。❤️
 
 **时光就像潮水，带来了一切，又带走了一切。**

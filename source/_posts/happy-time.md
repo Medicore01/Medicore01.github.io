@@ -11,8 +11,6 @@ tags:
   - 摄影
 ---
 
-<iframe title="网易云音乐 · 点击播放" loading="lazy" width="330" height="86" src="https://music.163.com/outchain/player?type=2&amp;id=2087852441&amp;auto=0&amp;height=66"></iframe>
-
 ## 雨夜和回家的路
 
 **雨夜**

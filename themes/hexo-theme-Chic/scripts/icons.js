@@ -1,0 +1,26 @@
+const paths = {
+ home: 'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
+ news:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c6 5 6 15 0 20-6-5-6-15 0-20Z',
+ markets:'M3 3v17h18M6 14l5-6 4 4 6-8m-5 0h5v5',
+ refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6',
+ more:'M5 12h.2m6.8 0h.2m6.8 0h.2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',
+ archive:'M3 4h18v4H3zM5 8v12h14V8M10 12h4',
+ topics:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+ tag:'M5 9h15M4 15h15M10 3 7 21M17 3l-3 18',
+ tv:'M5 6h14q3 0 3 3v9q0 3-3 3H5q-3 0-3-3V9q0-3 3-3ZM8 2l4 4 4-4M16 6v15m3-11v.2m0 3v.2',
+ music:'M9 17V6l12-3v11M9 9l12-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Zm12-3a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Z',
+ moon:'M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+ search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
+ back:'M20 12H4m7-7-7 7 7 7',
+ right:'M9 5l7 7-7 7',
+ play:'M6 4l13 8-13 8Z',
+ close:'m6 6 12 12M18 6 6 18',
+ arrow:'M6 18 18 6M7 6h11v11',
+ pin:'m14 3 7 7-4 1-4 5-1 4-8-8 4-1 5-4ZM8 16l-5 5',
+ next:'M5 5l10 7-10 7ZM19 5v14',
+ prev:'M19 5 9 12l10 7ZM5 5v14',
+ shuffle:'M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-1 4-3m4-6c1-2 3-3 4-3h3m-3-3 3 3-3 3',
+ add:'M4 12h16M12 4v16'
+};
+hexo.extend.helper.register('icon', name => '<svg class="ico i-'+name+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[name]+'"/></svg>');

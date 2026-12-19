@@ -18,27 +18,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     for (const container of document.querySelectorAll('.search-container')) {
-        const toggle = container.querySelector('button');
-        const box = container.querySelector('.search-box');
-        const input = box.querySelector('input');
+        const input = container.querySelector('input');
         const results = input.nextElementSibling;
         results.setAttribute('aria-live', 'polite');
-        function show(visible) {
-            box.classList.toggle('active', visible);
-            toggle.setAttribute('aria-expanded', visible);
-            if (visible) input.focus();
-        }
-        toggle.addEventListener('click', () => show(!box.classList.contains('active')));
         document.addEventListener('click', event => {
-            if (!container.contains(event.target)) show(false);
+            if (event.target.closest('[data-search]')) {
+                document.getElementById('find').showModal();
+                input.focus();
+                input.select();
+            }
         });
         input.addEventListener('keydown', event => {
-            if (event.isComposing) return;
-            if (event.key === 'Enter') results.querySelector('a')?.click();
-            if (event.key === 'Escape') {
-                show(false);
-                toggle.focus();
-            }
+            if (!event.isComposing && event.key === 'Enter') results.querySelector('a')?.click();
         });
         input.addEventListener('input', async () => {
             const query = input.value.trim().toLowerCase();
@@ -56,9 +47,14 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (query !== input.value.trim().toLowerCase()) return;
             results.replaceChildren();
-            for (const post of posts) {
+            // Keep the index order within each group of equally relevant matches.
+            const matches = posts.map(post => {
                 const start = post.body.toLowerCase().indexOf(query);
-                if (start < 0 && !(post.title + ' ' + post.topics).toLowerCase().includes(query)) continue;
+                const rank = post.title.toLowerCase().includes(query) ? 3
+                    : post.topics.toLowerCase().includes(query) ? 2 : start >= 0 ? 1 : 0;
+                return { post, start, rank };
+            }).filter(item => item.rank).sort((a,b) => b.rank - a.rank);
+            for (const {post, start} of matches) {
                 const link = document.createElement('a');
                 link.href = post.href;
                 link.className = 'search-result-item';

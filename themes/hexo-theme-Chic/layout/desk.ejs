@@ -1,0 +1,58 @@
+<section class="desk" data-desk="<%= page.desk %>">
+  <div class="meridian">
+    <% for (const [city,zone] of [['北京','Asia/Shanghai'],['伦敦','Europe/London'],['纽约','America/New_York']]) { %>
+      <div><span><%= city %></span><time data-zone="<%= zone %>">--:--</time></div>
+    <% } %>
+  </div>
+  <% if(page.desk==='news'){ %>
+    <div class="desk-bar">
+      <nav aria-label="新闻来源">
+        <button data-source="all" aria-pressed="true">最新</button>
+        <% theme.news_sources.forEach(s=>{ %><button data-source="<%= s.key %>" aria-pressed="false"><%= s.name %></button><% }) %>
+      </nav>
+      <button class="reload" aria-label="刷新新闻" title="刷新新闻"><%- icon('refresh') %></button>
+    </div>
+    <div id="news-state" class="desk-state" role="status">正在读取新闻源…</div>
+    <div id="headlines"></div>
+    <div class="desk-foot">
+      <% theme.news_sources.forEach(s=>{ %><a href="<%= s.site %>" target="_blank" rel="noopener"><%= s.name %> ↗</a><% }) %>
+    </div>
+  <% } else { %>
+    <section class="watch" aria-label="市场观察">
+      <div class="wn-bar">
+        <nav class="wn-tabs" aria-label="市场分类">
+          <button data-market="coin" aria-pressed="true">加密货币</button>
+          <button data-market="stock" aria-pressed="false">精选股票</button>
+          <button data-market="saved" aria-pressed="false">自选</button>
+        </nav>
+        <button class="wn-sync" aria-label="刷新卡片行情" title="刷新卡片行情"><%- icon('refresh') %></button>
+      </div>
+      <div class="wn-groups" role="group" aria-label="股票行业" hidden></div>
+      <div class="wn-details"><span class="wn-label"></span><span class="wn-stamp" role="status"></span></div>
+      <div class="wn-body"></div>
+      <small class="wn-foot"></small>
+      <dialog id="asset-details" aria-labelledby="asset-title">
+        <div class="row"><h2 id="asset-title"></h2><button data-close aria-label="关闭行情"><%- icon('close') %></button></div>
+        <div class="asset-summary"></div>
+        <div class="asset-tabs" role="group" aria-label="图表类型" hidden>
+          <button data-chart="day">24 小时</button><button data-chart="advanced">K 线</button>
+        </div>
+        <div class="asset-day" hidden></div>
+        <div class="asset-chart" hidden></div>
+        <div class="asset-foot"><span></span><a target="_blank" rel="noopener noreferrer">在 TradingView 打开 ↗</a></div>
+      </dialog>
+    </section>
+    <div class="desk-bar"><h2>全球行情</h2><button class="reload" aria-label="重新加载行情" title="重新加载行情"><%- icon('refresh') %></button></div>
+    <div id="quotes"></div>
+    <p class="desk-state" id="market-state" role="status">正在连接 TradingView…</p>
+    <section class="benchmarks">
+      <h2>重点指数</h2>
+      <div>
+        <% for(const [code,label] of [['SSE-000001','上证指数'],['HSI-HSI','恒生指数'],['TVC-NI225','日经 225'],['SPX','标普 500'],['NASDAQ-NDX','纳斯达克 100'],['DJ-DJI','道琼斯工业指数']]) { %>
+        <a data-index="<%= code==='SPX' ? 'SP:SPX' : code.replace('-',':') %>" aria-haspopup="dialog" href="https://www.tradingview.com/symbols/<%= code %>/" target="_blank" rel="noopener"><%= label %><%- icon('right') %></a>
+        <% } %>
+      </div>
+    </section>
+    <p class="desk-state">部分美股报价为跟踪指数的差价合约（CFD），与指数点位可能有差异。行情可能延迟，休市时显示最近报价。</p>
+  <% } %>
+</section>

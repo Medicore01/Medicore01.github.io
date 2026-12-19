@@ -1,24 +1,39 @@
-<div class="container profile-container">
-    <div class="intro">
-        <div class="avatar">
-            <a href="<%- url_for(theme.links.Blog) %>"><img alt="浏览全部文章" src="<%- url_for(theme.avatar) %>"></a>
-        </div>
-
-        <div class="nickname"><%- theme.nickname %></div>
-        <div class="description"><%- markdown(theme.description) %></div>
-        <div class="links">
-            <% if (theme.links !== undefined) { %>
-                <% for (var key in theme.links){ %>
-                    <a class="link-item" aria-label="<%= key %>" title="<%- key %>" href="<%= theme.links[key] %>">
-                        <% if(theme.links_text_enable) { %>
-                            <%= key %>
-                        <%}%>
-                        <%if(theme.links_icon_enable){ %>
-                            <i class="iconfont icon-<%- key.toLowerCase() %>"></i>
-                        <%}%>
-                    </a>
-                <% } %>
-            <% } %>
-        </div>
+<div class="profile">
+  <img class="mountains" width="2172" height="724" src="/image/horizon.webp" alt="晨雾中的山峦">
+  <div class="identity">
+    <div class="profile-actions"><img src="<%- theme.avatar %>" alt="Rorschach" width="104" height="104">
+      <a class="pill" href="<%= theme.links.Github %>" target="_blank" rel="noopener">GitHub <%- icon('arrow') %></a>
     </div>
+    <h1>Rorschach</h1><small>@Medicore01</small>
+    <p>明月松间照，清泉石上流。</p>
+    <div class="counts"><a href="/archives/"><b><%= site.posts.length %></b> 文章</a><a href="/category/"><b><%= site.categories.length %></b> 分类</a><a href="/tag/"><b><%= site.tags.length %></b> 标签</a></div>
+  </div>
+</div>
+<nav class="filters" style="--selection:<%= 50/(1+site.categories.length) %>%" aria-label="筛选文章">
+  <% for(const c of ['全部', ...site.categories.sort('length',-1).map(cat=>cat.name)]){ %>
+    <button data-filter="<%= c %>" aria-pressed="<%= c==='全部' %>"><%= c %></button>
+  <% } %>
+</nav>
+<div class="feed">
+  <% site.posts.sort('date',-1).each(entry=>{ const category=entry.categories.first()?.name || '';
+    const photos=Array.from(entry.content.matchAll(/<img[^>]+src="(\/image\/[^"]+)"/g),m=>m[1]);
+    const selected=photos.length>1 ? [photos[0],photos[Math.floor(photos.length/2)],photos[photos.length-1]] : photos; %>
+    <article class="note" data-topic="<%= category %>">
+      <img class="byline" src="<%- theme.avatar %>" alt="" loading="lazy">
+      <div>
+        <div class="author"><b>Rorschach</b><small>· <%= date(entry.date,'YYYY年M月D日') %></small><a href="<%- url_for(entry.categories.first().path) %>"><%= category %></a></div>
+        <a class="story" href="<%- url_for(entry.path) %>">
+          <h2><%= entry.title %></h2>
+          <p><%= entry.description %></p>
+          <% if(selected.length){ %>
+            <div class="mosaic <%= selected.length===1?'wide':'' %>">
+              <% selected.forEach(src=>{ %><img src="<%= src %>" loading="lazy" alt=""><% }) %>
+              <% if(photos.length>3){ %><small><%= photos.length %> 张</small><% } %>
+            </div>
+          <% } %>
+        </a>
+        <div class="hashtags"><% entry.tags.each(tag=>{ %><a href="<%- url_for(tag.path) %>">#<%= tag.name %></a><% }) %></div>
+      </div>
+    </article>
+  <% }) %>
 </div>

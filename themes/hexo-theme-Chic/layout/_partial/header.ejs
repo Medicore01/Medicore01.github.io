@@ -1,64 +1,22 @@
-<header>
-    <nav class="navbar">
-        <div class="container">
-            <div class="navbar-header header-logo"><a href="<%- config.root %>"><%= theme.navname %></a></div>
-            <div class="menu navbar-right">
-                <% for (var i in theme.nav){ %>
-                    <a class="menu-item" href="<%- url_for(theme.nav[i]) %>"><%= i %></a>
-                <% } %>
+<aside class="rail">
+  <nav aria-label="主要导航">
+    <% const extra=[['archive','归档','/archives/'],['topics','分类','/category/'],['tag','标签','/tag/']];
+    for(const [id,name,url] of [['home','首页','/'],['news','国际新闻','/news/'],['markets','金融市场','/markets/'], ...extra]) { %>
+      <a data-nav="<%= id %>" aria-label="<%= name %>" href="<%= url %>"><%- icon(id) %><span><%= name %></span></a>
+    <% } %>
+    <button data-radio aria-label="音乐"><%- icon('music') %><span>音乐</span></button>
+    <% if (theme.tv_enabled) { %>
+    <button data-tv="0" aria-label="电视台"><%- icon('tv') %><span>电视台</span></button>
+    <% } %>
+    <button id="more-nav" aria-label="更多导航" aria-haspopup="dialog"><%- icon('more') %></button>
+    <button data-theme aria-label="切换明暗"><%- icon('moon') %><%- icon('sun') %><span>外观</span></button>
+  </nav>
+  <a class="rail-user" href="/"><img src="<%- theme.avatar %>" alt="Rorschach"><span><b>Rorschach</b><small>@Medicore01</small></span></a>
+</aside>
 
-                <!-- Search Box -->
-                <div class="search-container">
-                    <button type="button" aria-label="搜索文章" class="search-icon" id="search-toggle">🔍</button>
-                    <div class="search-box" id="search-box">
-                        <input type="text" id="search-input" aria-label="搜索文章" placeholder="搜索标题、标签或正文">
-                        <div id="search-results"></div>
-                    </div>
-                </div>
-
-                <input id="switch_default" aria-label="深色模式" type="checkbox" class="switch_default">
-                <label for="switch_default" class="toggleBtn"></label>
-            </div>
-        </div>
-    </nav>
-
-    <%# mobile %>
-    <nav class="navbar-mobile" id="nav-mobile">
-        <div class="container">
-            <div class="navbar-header">
-                <div>
-                    <a href="<%- config.root %>"><%= theme.navname %></a><button type="button" id="mobile-toggle-theme">· 浅色</button>
-                </div>
-                <div class="menu-toggle" onclick="mobileBtn()">&#9776; 菜单</div>
-            </div>
-            <div class="menu" id="mobile-menu">
-                <% for (var i in theme.nav){ %>
-                    <a class="menu-item" href="<%- url_for(theme.nav[i]) %>"><%= i %></a>
-                <% } %>
-
-                <!-- Mobile Search Box -->
-                <div class="search-container mobile-search">
-                    <button type="button" aria-label="搜索文章" class="search-icon" id="mobile-search-toggle">🔍 搜索</button>
-                    <div class="search-box mobile-search-box" id="mobile-search-box">
-                        <input type="text" id="mobile-search-input" aria-label="搜索文章" placeholder="搜索标题、标签或正文">
-                        <div id="mobile-search-results"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-</header>
-<script>
-    var mobileBtn = function f() {
-        var toggleMenu = document.getElementsByClassName("menu-toggle")[0];
-        var mobileMenu = document.getElementById("mobile-menu");
-        if(toggleMenu.classList.contains("active")){
-           toggleMenu.classList.remove("active")
-            mobileMenu.classList.remove("active")
-        }else{
-            toggleMenu.classList.add("active")
-            mobileMenu.classList.add("active")
-        }
-    }
-</script>
+<dialog id="sections" aria-label="更多导航">
+  <div class="row"><h2>浏览博客</h2><button data-close aria-label="关闭"><%- icon('close') %></button></div>
+  <% extra.forEach(([id,name,url])=>{ %>
+    <a href="<%= url %>"><%- icon(id) %><%= name %><%- icon('right') %></a>
+  <% }) %>
+</dialog>

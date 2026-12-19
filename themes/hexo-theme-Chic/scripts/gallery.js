@@ -29,11 +29,15 @@ hexo.extend.filter.register('after_post_render', function (post) {
         const pictures = Array.from(group.matchAll(photo), ([, tag, src]) => {
             const [w, h] = dimensions(path.join(hexo.source_dir, src));
             const sized = tag.replace('<img ', '<img width="' + w + '" height="' + h + '" decoding="async" ');
-            return '<a href="' + src + '">' + sized + '</a>';
+            return { ratio: w / h, html: '<a style="flex:' + (w / h).toFixed(5) + '" href="' + src + '">' + sized + '</a>' };
         });
         const rows = [];
-        for (let i = 0; i < pictures.length; i += 2) {
-            rows.push('<div class="photo-row">' + pictures.slice(i, i + 2).join('') + '</div>');
+        // Prefer pairs. Leave a landscape by itself if an odd group would end in a lone portrait.
+        while (pictures.length) {
+            const single = pictures.length % 2 && pictures[0].ratio >= 1;
+            const row = pictures.splice(0, single ? 1 : 2);
+            const kind = row.length === 1 ? (row[0].ratio < 1 ? ' portrait' : ' single') : '';
+            rows.push('<div class="photo-row' + kind + '">' + row.map(p => p.html).join('') + '</div>');
         }
         return rows.join('\n') + '\n';
     });

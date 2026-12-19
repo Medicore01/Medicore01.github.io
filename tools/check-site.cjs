@@ -16,6 +16,7 @@ function walk(dir) {
 walk('');
 const pages = [...files].filter(name => name.endsWith('.html'));
 assert(pages.includes('index.html'), 'Run npm run build first');
+const withTV = read("index.html").includes('id="television"');
 const posts = new Set();
 const photos = new Set();
 const errors = new Set();
@@ -23,6 +24,40 @@ let checked = 0;
 for (const name of pages) {
     const dom = new JSDOM(read(name), {url: 'https://blog.test/' + name});
     const document = dom.window.document;
+    if (document.querySelector('.photo-row.portrait')) {
+        for (const css of ['notes','reading']) {
+            const style=document.createElement('style');
+            style.textContent=read('css/'+css+'.css');
+            document.head.append(style);
+        }
+        for (const row of document.querySelectorAll('.photo-row.portrait')) {
+            const height=dom.window.getComputedStyle(row).height;
+            if (height && height!=='auto') errors.add('Fixed height on portrait in '+name);
+        }
+    }
+    if (document.querySelector('.rail .mark')) errors.add('Unexpected logo: ' + name);
+    if (name.startsWith('about/') || document.querySelector('a[href^="/about"],[data-nav="about"]')) errors.add('Retired about page: ' + name);
+    if (document.querySelector('svg path[d="undefined"], svg path[d=""]')) errors.add('Missing SVG path: ' + name);
+    const tv = document.querySelector('#television');
+    if (!document.querySelector('#radio') || !!tv !== withTV ||
+        !!document.querySelector('[data-tv],[data-shuffle],.panel.tv,#broadcast') !== withTV) errors.add('Inconsistent media: ' + name);
+    if (/youtu\.be|youtube(?:-nocookie)?\.com/i.test(read(name))) errors.add('Retired media host: ' + name);
+    for (const item of [...JSON.parse(document.querySelector('#radio').dataset.songs),
+        ...(tv ? JSON.parse(tv.dataset.channels) : [])]) {
+        for (const url of [item.local,item.url,item.cover]) {
+            if (url?.startsWith('/') && !files.has(url.slice(1))) errors.add('Missing media: ' + url);
+        }
+    }
+    if (document.querySelector('iframe[src*="bilibili"], a[href*="bilibili.com"], iframe[src*="music.163.com"]')) errors.add('Retired embeds: ' + name);
+    for (const row of document.querySelectorAll('.photo-row')) {
+        const pair = [...row.querySelectorAll('img')];
+        if (pair.length !== 2) continue;
+        const ratios = pair.map(img => parseFloat(img.parentNode.style.flex));
+        for (const width of [320, 390, 680, 820]) {
+            const heights = pair.map((img,i) => (width-8)*ratios[i]/(ratios[0]+ratios[1])*img.height/img.width);
+            if (!(Math.abs(heights[0]-heights[1])<1)) errors.add('Uneven photos: ' + name);
+        }
+    }
     if (document.querySelector('.post-header')) {
         posts.add(name);
         for (const selector of ['meta[name=description]', '.post-title', '.post-category a, .post-meta a[href*="/categories/"]', '.post-tags .tag a']) {

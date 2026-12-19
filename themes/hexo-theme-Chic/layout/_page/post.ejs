@@ -1,17 +1,11 @@
 <div class="container">
-    <%# toc %>
-    <%if(theme.post_toc_enable && toc(page.content).length!==0){%>
-        <%- partial('_partial/toc') %>
-    <%}%>
-
-    <%# article %>
     <article class="post-wrap">
         <header class="post-header">
             <h1 class="post-title"><%= page.title %></h1>
             <% if(theme.post_meta_enable){ %>
                 <div class="post-meta">
                     <% if (theme.post_author_enable && config.author) { %>
-                        <a rel="author" href="<%- url_for('/about/') %>"><%= config.author %></a>
+                        <a rel="author" href="<%- url_for('/') %>"><%= config.author %></a>
                     <% } %>
                     <% if (theme.post_date_enable && page.date) { %>
                         <time datetime="<%= date(page.date, 'YYYY-MM-DD') %>">发布于 <%= date(page.date, 'YYYY-MM-DD') %></time>
@@ -34,34 +28,8 @@
         <div class="post-content">
             <%- page.content %>
         </div>
-        <% if(theme.post_copyright_enable){ %>
-            <section class="post-copyright">
-                <% if(theme.post_copyright_author_enable){ %>
-                    <p class="copyright-item">
-                        <span>作者:</span>
-                        <span><%- config.author %></span>
-                    </p>
-                <% } %>
-                <% if(theme.post_copyright_permalink_enable){ %>
-                    <p class="copyright-item">
-                        <span>永久链接:</span>
-                        <span><a href="<%- page.permalink %>"><%- page.permalink %></a></span>
-                    </p>
-                <% } %>
-                <% if(theme.post_copyright_license_enable){ %>
-                    <p class="copyright-item">
-                        <span>许可协议:</span>
-                        <span><%- theme.post_copyright_license_text %></span>
-                    </p>
-                <% } %>
-                <% if(theme.post_copyright_slogan_enable){ %>
-                     <p class="copyright-item">
-                         <span>签名:</span>
-                         <span><%- theme.post_copyright_slogan_text %></span>
-                     </p>
-                <% } %>
-
-            </section>
+        <% if (page.gallery && theme.tv_enabled) { %>
+            <button class="album-tv" data-tv="0"><%- icon('tv') %> 换个视角，去看电视台 <span>→</span></button>
         <% } %>
         <section class="post-tags">
             <div>
@@ -95,5 +63,3 @@
 
 
 </div>
-<% if (page.hamming) { %><script src="<%- url_for('/js/hamming.js') %>"></script><% } %>
-<% if (page.gallery) { %><script src="<%- url_for('/js/gallery.js') %>"></script><% } %>

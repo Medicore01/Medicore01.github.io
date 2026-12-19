@@ -1,13 +1,6 @@
 # Header
 navname: Rorschach's Blog
 
-# navigatior items
-nav:
-  🐳文章: /archives
-  🐝分类: /category
-  🐸标签: /tag
-  🦀关于: /about
-
 # favicon
 favicon: /21.ico
 
@@ -45,7 +38,6 @@ links:
   # Dribbble:
   # Instagram: https://www.instagram.com
   # Reddit: https://www.redditinc.com
-  # YouTube:
   QQ: https://qm.qq.com/q/HSASa0Ca8q
   # Weibo:
   WeChat: https://u.wechat.com/MMoz5hQCDJB-5e6ebtD7F9k
@@ -82,18 +74,78 @@ page_title_enable: true
 date_format: YYYY年MM月DD日
 time_format: H:mm:ss
 
-# stylesheets loaded in the <head>
 stylesheets:
-  - /css/style.css
+  - /css/notes.css
+  - /css/player.css
   - /css/reading.css
-
-# scripts loaded in the end of the body
+  - /css/desk.css
+  - /css/watch.css
 scripts:
-  - /js/script.js
+  - /js/hamming.js
+  - /js/gallery.js
   - /js/search.js
-  - /js/tocbot.min.js
-    # tscanlin/tocbot: Build a table of contents from headings in an HTML document.
-    # https://github.com/tscanlin/tocbot
+  - /js/radio.js
+  - /js/desk.js
+  - /js/watch.js
+  - /js/script.js
+
+news_sources:
+  - { key: bbc, name: BBC 中文, site: 'https://www.bbc.com/zhongwen/simp', rss: 'https://www.bbc.com/zhongwen/simp/index.xml', domains: [bbc.com, bbc.co.uk] }
+  - { key: voa, name: 美国之音, site: 'https://www.voachinese.com/', rss: 'https://www.voachinese.com/api/zm_yql-vomx-tpeybti', domains: [voachinese.com] }
+  - { key: un, name: 联合国新闻, site: 'https://news.un.org/zh/', rss: 'https://news.un.org/feed/subscribe/zh/news/all/rss.xml', domains: [news.un.org] }
+
+# Audio and embedded artwork are local files. See README before publishing.
+music:
+  - {"title": "Anchor", "artist": "Novo Amor", "url": "/audio/selection/anchor.mp3", "cover": "/audio/selection/anchor.jpg", "duration": 258}
+  - {"title": "I Miss You", "artist": "Czarina", "url": "/audio/selection/i-miss-you.mp3", "cover": "/audio/selection/i-miss-you.jpg", "duration": 229}
+  - {"title": "Shelter (Piano version)", "artist": "Porter Robinson & Madeon", "url": "/audio/selection/shelter-piano-version.mp3", "cover": "/audio/selection/shelter-piano-version.jpg", "duration": 202}
+  - {"title": "Slow Motion", "artist": "Marshmello & Jonas Brothers", "url": "/audio/selection/slow-motion.mp3", "cover": "/audio/selection/slow-motion.jpg", "duration": 152}
+  - {"title": "Somebody New", "artist": "Faustix & Alexander Oscar", "url": "/audio/selection/somebody-new.mp3", "cover": "/audio/selection/somebody-new.jpg", "duration": 190}
+  - {"title": "That's What I Like", "artist": "Bruno Mars", "url": "/audio/selection/thats-what-i-like.mp3", "cover": "/audio/selection/thats-what-i-like.jpg", "duration": 207}
+  - {"title": "ten", "artist": "Fred again.. & Jozzy", "url": "/audio/selection/ten.mp3", "cover": "/audio/selection/ten.jpg", "duration": 182}
+tv_enabled: false
+channels:
+  - title: 飞越南极光
+    genre: 轨道实拍
+    cache: true
+    credit: 'Earth Science and Remote Sensing Unit, NASA Johnson Space Center'
+    note: 从国际空间站俯望南大洋，绿色的光沿着地球弧面缓缓展开。
+    poster: 'https://svs.gsfc.nasa.gov/vis/a030000/a031200/a031281/ISS067_20220817_192407_aurora_print.jpg'
+    video: 'https://svs.gsfc.nasa.gov/vis/a030000/a031200/a031281/ISS067_20220817_aurora_1080p25.mp4'
+    source: 'https://svs.gsfc.nasa.gov/31281/'
+  - title: 沿铁路线去日本
+    genre: 旅行电影
+    original: In Japan – 2015
+    credit: Vincent Urban
+    note: 坐上新干线，从东京到广岛。列车、街巷和人群在同一个节拍里交错。
+    vimeo: '160301271'
+  - title: 坠入黑洞
+    genre: 科学影像
+    credit: "NASA's Goddard Space Flight Center/J. Schnittman and B. Powell"
+    note: 模拟相机向黑洞坠落。注意看，身后的星光怎样绕回眼前。
+    video: 'https://svs.gsfc.nasa.gov/vis/a010000/a014500/a014576/14576_BH_Plunge_Rectilinear_2160x1080_30.mp4'
+    source: 'https://svs.gsfc.nasa.gov/14576/'
+  - title: 入海之前
+    genre: 人物短片
+    original: The Art of Entering the Sea
+    credit: Marko Roth
+    note: 纵身入水前，有人试一试水温，有人迟迟没有迈出那一步。
+    vimeo: '1225933284'
+  - title: 银河下的天线阵
+    genre: 星空延时
+    credit: 'ESO/B. Tafreshi (twanight.org)'
+    note: 在智利高原，银河转过夜空，ALMA 的白色天线也在悄悄转向。
+    video: 'https://cdn.eso.org/videos/hd_1080p25_screen/bt_alma1.mp4'
+    backup: 'https://cdn.eso.org/videos/hd_and_apple/bt_alma1.m4v'
+    source: 'https://www.eso.org/public/videos/bt_alma1/'
+    license: 'CC BY 4.0'
+    license_url: 'https://creativecommons.org/licenses/by/4.0/'
+  - title: 云海之上
+    genre: 自然电影
+    original: The Mountain
+    credit: Terje Sørgjerd
+    note: 登上特内里费岛的泰德火山，在翻涌的云海上等一场日落。
+    vimeo: '22439234'
 
 # plugin functions
 ## Mathjax: Math Formula Support
